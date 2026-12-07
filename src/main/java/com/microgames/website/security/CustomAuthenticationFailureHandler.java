@@ -8,12 +8,20 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.stereotype.Component;
 
+import com.microgames.website.services.LoginAttemptService;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class CustomAuthenticationFailureHandler implements AuthenticationFailureHandler {
+
+    private final LoginAttemptService loginAttemptService;
+
+    public CustomAuthenticationFailureHandler(LoginAttemptService loginAttemptService) {
+        this.loginAttemptService = loginAttemptService;
+    }
 
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
@@ -26,6 +34,10 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
             errorCode = "banned";
         } else {
             errorCode = "bad_credentials";
+            String email = request.getParameter("email");
+            if (email != null && !email.isBlank()) {
+                loginAttemptService.registerFailure(email.trim());
+            }
         }
 
         response.sendRedirect("/login?error=" + errorCode);
