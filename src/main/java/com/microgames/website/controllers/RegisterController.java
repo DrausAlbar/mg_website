@@ -1,5 +1,8 @@
 package com.microgames.website.controllers;
 
+import java.util.List;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +46,12 @@ public class RegisterController {
             return "register";
         }
 
-        registrationService.registerUser(registerDTO);
+        try {
+            registrationService.registerUser(registerDTO);
+        } catch (DataIntegrityViolationException e) {
+            model.addAttribute("errors", List.of("Ese correo ya está registrado."));
+            return "register";
+        }
         return "redirect:/login?registered";
     }
 }
