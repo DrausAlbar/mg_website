@@ -34,7 +34,7 @@ public class GameLaunchService {
 
     /** Crea un token de un solo uso (30 s) y devuelve su valor en claro; en BD solo queda el hash. */
     @Transactional
-    public String issueToken(Long userId) {
+    public String issueToken(Long userId, String authorityName) {
         String username = userProfileRepository.findById(userId)
                 .map(UserProfile::getUsername)
                 .orElseThrow(() -> new IllegalStateException("Perfil incompleto: id=" + userId));
@@ -51,6 +51,7 @@ public class GameLaunchService {
         token.setUserId(userId);
         token.setUsername(username);
         token.setExpiresAtEpoch(now + TOKEN_TTL_SECONDS);
+        token.setAuthorityName(authorityName);
         loginTokenRepository.save(token);
 
         return rawToken;
