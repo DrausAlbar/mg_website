@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es" >
+<html xmlns:th="http://www.thymeleaf.org" lang="es"
+xmlns:sec="http://www.thymeleaf.org/extras/spring-security" >
 <head th:replace="~{fragments/microgames_fr.html ::es_head}">
 Error: Head -fr
 </head>
@@ -10,6 +11,16 @@ Error: Head -fr
 </header>
 <main>
     PlaceHolder: Dashboard
+    <div sec:authorize="isAuthenticated()">
+    <form th:action="@{/play}" method="post">
+        <button type="submit" class="btn" style="background-color:#38BDF8; color:#0F172A; font-weight:bold;">
+            Jugar Fallen Empire
+        </button>
+    </form>
+</div>
+<div sec:authorize="isAnonymous()">
+    <a th:href="@{/login}">Inicia sesión para jugar</a>
+</div>
 </main>
 
 <footer th:replace="~{fragments/microgames_fr.html ::es_footer}">
