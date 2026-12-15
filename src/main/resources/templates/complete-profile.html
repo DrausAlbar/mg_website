@@ -11,7 +11,7 @@
 <main class="d-flex justify-content-center">
     <div class="col-11 col-sm-8 col-md-5 col-lg-4">
 
-        <div class="p-4" style="background-color:#1E293B; border-radius:10px; border:1px solid #475569;">
+        <div class="mg-panel">
 
             <h4 class="text-center mb-4">Completa tu perfil</h4>
 
@@ -26,11 +26,11 @@
                 <div class="mb-4">
                     <label for="username" class="form-label">Nombre de usuario</label>
                     <input type="text" id="username" class="form-control" th:field="*{username}"
-                           placeholder="Elige un nombre de usuario" autocomplete="username">
+                           placeholder="De 3 a 20 caracteres" autocomplete="username" maxlength="20">
                     <div class="text-danger small" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
                 </div>
 
-                <button type="submit" class="btn w-100" style="background-color:#38BDF8; color:#0F172A; font-weight:bold;">
+                <button type="submit" class="btn btn-mg w-100">
                     Continuar
                 </button>
 

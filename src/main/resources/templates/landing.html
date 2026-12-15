@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/microgames_fr.html :: es_head}">
+    Error: Head -fr
+</head>
+
+<body>
+<header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
+
+<main class="d-flex justify-content-center">
+    <div class="col-11 col-sm-8 col-md-5 col-lg-4">
+        <div class="mg-panel text-center">
+            <h4 class="mb-4">Bienvenido a MicroGames</h4>
+            <a th:href="@{/login}" class="btn btn-mg w-100 mb-3">Iniciar sesión</a>
+            <p class="mb-0">¿No tienes cuenta? <a th:href="@{/register}">Regístrate</a></p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/microgames_fr.html :: es_footer}"></footer>
+
+</body>
+</html>

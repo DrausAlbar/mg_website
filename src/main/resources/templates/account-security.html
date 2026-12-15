@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/microgames_fr.html :: es_head}">
+    Error: Head -fr
+</head>
+
+<body>
+<header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
+
+<main class="container">
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-3">
+            <nav th:replace="~{fragments/microgames_fr.html :: account_nav('security')}"></nav>
+        </div>
+
+        <div class="col-12 col-lg-9">
+            <div class="row g-4">
+
+                <!-- Cambiar contraseña -->
+                <div class="col-12 col-xl-6">
+                    <div class="mg-panel h-100">
+                        <h4 class="mb-3"><i class="fa-solid fa-key"></i> Cambiar contraseña</h4>
+
+                        <div th:if="${passwordMessage}" class="alert alert-success" th:text="${passwordMessage}"></div>
+                        <div th:if="${passwordErrors}" class="alert alert-danger">
+                            <ul class="mb-0">
+                                <li th:each="error : ${passwordErrors}" th:text="${error}"></li>
+                            </ul>
+                        </div>
+
+                        <form th:action="@{/account/password}" method="post">
+                            <div class="mb-3">
+                                <label for="pwCurrent" class="form-label">Contraseña actual</label>
+                                <input type="password" id="pwCurrent" name="currentPassword" class="form-control"
+                                       autocomplete="current-password" maxlength="64" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="pwNew" class="form-label">Contraseña nueva</label>
+                                <input type="password" id="pwNew" name="newPassword" class="form-control"
+                                       autocomplete="new-password" minlength="8" maxlength="64" required>
+                                <div class="form-text text-secondary">Entre 8 y 64 caracteres.</div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="pwConfirm" class="form-label">Repite la contraseña nueva</label>
+                                <input type="password" id="pwConfirm" name="confirmPassword" class="form-control"
+                                       autocomplete="new-password" minlength="8" maxlength="64" required>
+                            </div>
+                            <button type="submit" class="btn btn-mg w-100">Cambiar contraseña</button>
+                            <p class="small text-secondary mt-2 mb-0">
+                                Se cerrará la sesión en tus otros dispositivos.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Pregunta de seguridad -->
+                <div class="col-12 col-xl-6">
+                    <div class="mg-panel h-100">
+                        <h4 class="mb-3"><i class="fa-solid fa-shield-halved"></i> Pregunta de seguridad</h4>
+
+                        <div th:if="${questionMessage}" class="alert alert-success" th:text="${questionMessage}"></div>
+                        <div th:if="${questionErrors}" class="alert alert-danger">
+                            <ul class="mb-0">
+                                <li th:each="error : ${questionErrors}" th:text="${error}"></li>
+                            </ul>
+                        </div>
+
+                        <p th:if="${currentQuestion}" class="mb-3">
+                            Tu pregunta: <strong th:text="${currentQuestion}">pregunta</strong>
+                        </p>
+                        <p th:unless="${currentQuestion}" class="alert alert-warning">
+                            Aún no tienes pregunta de seguridad: sin ella no podrás recuperar tu contraseña si la olvidas.
+                        </p>
+
+                        <form th:action="@{/account/security-question}" method="post">
+                            <div class="mb-3">
+                                <label for="question" class="form-label"
+                                       th:text="${currentQuestion} ? 'Nueva pregunta' : 'Pregunta'">Pregunta</label>
+                                <select id="question" name="question" class="form-select" required>
+                                    <option value="" disabled selected>Elige una pregunta…</option>
+                                    <option th:each="q, it : ${questions}" th:value="${it.index}" th:text="${q}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="answer" class="form-label">Respuesta</label>
+                                <input type="text" id="answer" name="answer" class="form-control" minlength="2" maxlength="64"
+                                       autocomplete="off" required>
+                                <div class="form-text text-secondary">No importan mayúsculas ni acentos. Elige algo que no sea fácil de adivinar.</div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="qCurrentPassword" class="form-label">Contraseña actual</label>
+                                <input type="password" id="qCurrentPassword" name="currentPassword" class="form-control"
+                                       autocomplete="current-password" maxlength="64" required>
+                            </div>
+                            <button type="submit" class="btn btn-mg w-100">Guardar pregunta</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Actividad de seguridad -->
+                <div class="col-12">
+                    <div class="mg-panel">
+                        <h4 class="mb-3"><i class="fa-solid fa-clock-rotate-left"></i> Actividad de seguridad reciente</h4>
+                        <p th:if="${events.isEmpty()}" class="mb-0 text-secondary">No hay actividad registrada.</p>
+                        <div class="table-responsive" th:unless="${events.isEmpty()}">
+                            <table class="table table-dark table-sm align-middle mb-0">
+                                <thead>
+                                <tr><th>Fecha</th><th>Evento</th><th>IP</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="e : ${events}">
+                                    <td class="text-nowrap"
+                                        th:text="${#temporals.format(e.createdAt, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                                    <td>
+                                        <i th:if="${e.eventType.warning}" class="fa-solid fa-triangle-exclamation text-warning"></i>
+                                        <span th:text="${e.eventType.label}">evento</span>
+                                    </td>
+                                    <td th:text="${e.ipAddress}">ip</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="small text-secondary mt-3 mb-0">
+                            Si ves intentos que no reconoces, cambia tu contraseña y tu pregunta de seguridad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/microgames_fr.html :: es_footer}"></footer>
+
+</body>
+</html>

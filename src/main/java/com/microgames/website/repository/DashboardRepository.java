@@ -1,23 +1,20 @@
 package com.microgames.website.repository;
 
-import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.microgames.website.entities.WebDashboard;
 
 public interface DashboardRepository extends JpaRepository<WebDashboard, Long> {
 
-    Optional<WebDashboard> findByTitle(String title);
+    List<WebDashboard> findByTitle(String title);
 
     long countByCategory(String category);
 
-    Optional<WebDashboard> findById(Long id);
+    List<WebDashboard> findByCategoryOrderByDatepublishedDesc(String category);
 
-    Optional<WebDashboard> findByCategory(String category);
+    List<WebDashboard> findByAutorOrderByDatepublishedDesc(String autor);
 
-    Optional<WebDashboard> findByAutor(String autor);
-
-    Optional<WebDashboard> findByDatepublished(LocalDateTime datepublished);
+    List<WebDashboard> findTop10ByOrderByDatepublishedDesc();
 
 }

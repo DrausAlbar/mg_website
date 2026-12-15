@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/microgames_fr.html :: es_head}">
+    Error: Head -fr
+</head>
+
+<body>
+<header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
+
+<main class="container">
+
+    <div th:if="${socialMessage}" class="alert alert-success" th:text="${socialMessage}"></div>
+    <div th:if="${socialError}" class="alert alert-danger" th:text="${socialError}"></div>
+    <div id="social-news" class="alert alert-info d-none">
+        Hay novedades en tu lista de amigos. <a th:href="@{/social}">Actualizar</a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Amigos -->
+        <div class="col-12 col-lg-7">
+            <div class="mg-panel">
+                <h4 class="mb-3"><i class="fa-solid fa-user-group"></i> Amigos
+                    <small class="text-secondary" th:text="'(' + ${overview.friends.size()} + ')'">(0)</small>
+                </h4>
+
+                <p th:if="${overview.friends.isEmpty()}" class="mb-0 text-secondary">
+                    Aún no tienes amigos. Agrega a alguien por su nombre de usuario.
+                </p>
+
+                <ul id="friend-list" class="list-unstyled mb-0" th:unless="${overview.friends.isEmpty()}">
+                    <li th:each="f : ${overview.friends}" class="mg-friend" th:attr="data-username=${f.username}">
+                        <span class="mg-dot" th:classappend="${f.online} ? 'online' : ''"
+                              th:title="${f.online} ? 'Conectado' : 'Desconectado'"></span>
+                        <span class="mg-friend-name" th:text="${f.username}">amigo</span>
+                        <span class="badge rounded-pill text-bg-danger mg-unread"
+                              th:classappend="${f.unread == 0} ? 'd-none' : ''"
+                              th:text="${f.unread}" title="Mensajes sin leer">0</span>
+                        <span class="ms-auto d-flex gap-2">
+                            <a class="btn btn-sm btn-mg" th:href="@{/social/chat/{u}(u=${f.username})}">
+                                <i class="fa-solid fa-comment"></i> Chat
+                            </a>
+                            <form th:action="@{/social/friends/remove}" method="post"
+                                  onsubmit="return confirm('¿Eliminar a este amigo?');">
+                                <input type="hidden" name="username" th:value="${f.username}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar amigo">
+                                    <i class="fa-solid fa-user-minus"></i>
+                                </button>
+                            </form>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+
+            <!-- Agregar amigo -->
+            <div class="mg-panel">
+                <h5 class="mb-3"><i class="fa-solid fa-user-plus"></i> Agregar amigo</h5>
+                <form th:action="@{/social/friends/request}" method="post" class="d-flex gap-2">
+                    <input type="text" name="username" class="form-control" placeholder="Nombre de usuario"
+                           maxlength="20" pattern="[A-Za-z0-9_.\-]{3,20}" required>
+                    <button type="submit" class="btn btn-mg">Enviar</button>
+                </form>
+            </div>
+
+            <!-- Solicitudes recibidas -->
+            <div class="mg-panel">
+                <h5 class="mb-3"><i class="fa-solid fa-inbox"></i> Solicitudes recibidas</h5>
+                <p th:if="${overview.incoming.isEmpty()}" class="mb-0 text-secondary">No tienes solicitudes pendientes.</p>
+                <ul class="list-unstyled mb-0">
+                    <li th:each="r : ${overview.incoming}" class="mg-friend">
+                        <span class="mg-friend-name" th:text="${r.username}">usuario</span>
+                        <span class="ms-auto d-flex gap-2">
+                            <form th:action="@{/social/friends/{id}/accept(id=${r.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-success">Aceptar</button>
+                            </form>
+                            <form th:action="@{/social/friends/{id}/reject(id=${r.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-light">Rechazar</button>
+                            </form>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Solicitudes enviadas -->
+            <div class="mg-panel" th:unless="${overview.outgoing.isEmpty()}">
+                <h5 class="mb-3"><i class="fa-solid fa-paper-plane"></i> Solicitudes enviadas</h5>
+                <ul class="list-unstyled mb-0">
+                    <li th:each="r : ${overview.outgoing}" class="mg-friend">
+                        <span class="mg-friend-name" th:text="${r.username}">usuario</span>
+                        <span class="text-secondary small">pendiente</span>
+                        <form class="ms-auto" th:action="@{/social/friends/{id}/cancel(id=${r.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-light">Cancelar</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/microgames_fr.html :: es_footer}"></footer>
+
+<script th:src="@{/js/social-common.js}"></script>
+<script th:src="@{/js/social.js}"
+        th:attr="data-friends=${overview.friends.size()},data-pending=${overview.incoming.size()}"></script>
+</body>
+</html>

@@ -3,8 +3,10 @@ package com.microgames.website.controllers;
 import java.util.List;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,9 +14,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import jakarta.validation.Valid;
 
 import com.microgames.website.dto.RegisterDTO;
+import com.microgames.website.security.CustomUserDetails;
 import com.microgames.website.services.UserRegistrationService;
-
-import org.springframework.validation.BindingResult;
 
 @Controller
 public class RegisterController {
@@ -26,7 +27,10 @@ public class RegisterController {
     }
 
     @GetMapping("/register")
-    public String showForm(Model model) {
+    public String showForm(@AuthenticationPrincipal CustomUserDetails principal, Model model) {
+        if (principal != null) {
+            return "redirect:/home";
+        }
         model.addAttribute("registerDTO", new RegisterDTO());
         return "register";
     }
@@ -34,8 +38,12 @@ public class RegisterController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute RegisterDTO registerDTO,
                             BindingResult bindingResult,
+                            @AuthenticationPrincipal CustomUserDetails principal,
                             Model model) {
 
+        if (principal != null) {
+            return "redirect:/home";
+        }
         if (bindingResult.hasErrors()) {
             return "register";
         }

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/microgames_fr.html :: es_head}">
+    Error: Head -fr
+</head>
+
+<body>
+<header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
+
+<main class="container">
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-3">
+            <nav th:replace="~{fragments/microgames_fr.html :: account_nav('profile')}"></nav>
+        </div>
+
+        <div class="col-12 col-lg-9">
+
+            <div th:if="${accountMessage}" class="alert alert-success" th:text="${accountMessage}"></div>
+            <div th:if="${accountErrors}" class="alert alert-danger">
+                <ul class="mb-0">
+                    <li th:each="error : ${accountErrors}" th:text="${error}"></li>
+                </ul>
+            </div>
+
+            <form th:action="@{/account/profile}" th:object="${profileForm}" method="post" class="mg-panel">
+
+                <!-- Identidad de la cuenta: solo lectura (ni el nombre de usuario ni el correo se pueden cambiar) -->
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-secondary">
+                    <i class="fa-solid mg-avatar-big" th:classappend="${#authentication.principal.avatarIcon}"></i>
+                    <dl class="mb-0 mg-identity">
+                        <dt>Nombre de usuario</dt>
+                        <dd class="fs-4 fw-bold" th:text="${#authentication.principal.displayName}">usuario</dd>
+                        <dt>Correo</dt>
+                        <dd th:text="${email}">correo</dd>
+                    </dl>
+                </div>
+
+                <h5 class="mb-3">Datos básicos</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-6">
+                        <label for="firstname" class="form-label">Nombre <span class="text-secondary">(opcional)</span></label>
+                        <input type="text" id="firstname" th:field="*{firstname}" class="form-control" maxlength="64"
+                               autocomplete="given-name">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="lastname" class="form-label">Apellidos <span class="text-secondary">(opcional)</span></label>
+                        <input type="text" id="lastname" th:field="*{lastname}" class="form-control" maxlength="64"
+                               autocomplete="family-name">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="birthDate" class="form-label">Fecha de nacimiento <span class="text-secondary">(opcional)</span></label>
+                        <input type="date" id="birthDate" th:field="*{birthDate}" class="form-control"
+                               min="1900-01-01" th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                               autocomplete="bday">
+                    </div>
+                    <div class="col-12">
+                        <label for="bio" class="form-label">Biografía <span class="text-secondary">(opcional)</span></label>
+                        <textarea id="bio" th:field="*{bio}" class="form-control" rows="4" th:maxlength="${bioMax}"></textarea>
+                        <div class="form-text text-secondary">Máximo <span th:text="${bioMax}">500</span> caracteres.</div>
+                    </div>
+                </div>
+
+                <h5 class="mb-2">Avatar</h5>
+                <div class="mg-choice mb-4" role="radiogroup" aria-label="Avatar">
+                    <th:block th:each="a : ${avatars}">
+                        <input type="radio" name="avatarImg" th:id="'avatar' + ${a.id}" th:value="${a.id}"
+                               th:checked="${a.id == profileForm.avatarImg}">
+                        <label th:for="'avatar' + ${a.id}" th:title="${a.name}">
+                            <i class="fa-solid" th:classappend="${a.icon}"></i>
+                            <span class="visually-hidden" th:text="${a.name}">avatar</span>
+                        </label>
+                    </th:block>
+                </div>
+
+                <h5 class="mb-2">Tema</h5>
+                <p class="text-secondary small mb-2">
+                    Colores de toda la web: fondo, paneles, textos, enlaces y botones. Al elegir uno ves cómo queda;
+                    se aplica del todo al guardar.
+                </p>
+                <div class="mg-choice mg-themes mb-4" role="radiogroup" aria-label="Tema">
+                    <th:block th:each="t : ${themes}">
+                        <input type="radio" name="theme" th:id="'theme' + ${t.id}" th:value="${t.id}"
+                               th:checked="${t.id == profileForm.theme}"
+                               th:attr="data-accent=${t.accent},data-base=${t.base}">
+                        <label th:for="'theme' + ${t.id}"
+                               th:style="'--p-accent:' + ${t.accent} + ';--p-base:' + ${t.base}">
+                            <span class="mg-theme-preview" aria-hidden="true"><span class="panel"></span><span class="accent"></span></span>
+                            <span th:text="${t.name}">tema</span>
+                        </label>
+                    </th:block>
+                </div>
+
+                <button type="submit" class="btn btn-mg">Guardar perfil</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script th:src="@{/js/theme-preview.js}" defer></script>
+
+<footer th:replace="~{fragments/microgames_fr.html :: es_footer}"></footer>
+
+</body>
+</html>

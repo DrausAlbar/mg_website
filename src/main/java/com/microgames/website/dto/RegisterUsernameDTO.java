@@ -1,12 +1,14 @@
 package com.microgames.website.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 public class RegisterUsernameDTO {
 
-    @NotBlank
-    @Size(max = 32, message = "El nombre de usuario no puede tener más de 32 caracteres")
+    /** Máximo 20: es el tamaño de la columna user_profile.username. */
+    @NotBlank(message = "El nombre de usuario es obligatorio")
+    @Pattern(regexp = "^[A-Za-z0-9_.-]{3,20}$",
+             message = "El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números, guion bajo, punto o guion")
     private String username;
 
     public String getUsername() {
@@ -14,7 +16,7 @@ public class RegisterUsernameDTO {
     }
 
     public void setUsername(String username) {
-        this.username = username;
+        this.username = username == null ? null : username.trim();
     }
 
 }

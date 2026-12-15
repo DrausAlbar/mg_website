@@ -1,5 +1,7 @@
 package com.microgames.website.entities;
 
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -30,8 +32,24 @@ public class UserSecurity {
     @Column()
     private String securityAnswerHash;
 
+    /** Último cambio de contraseña: las sesiones iniciadas antes se cierran (ver AccountStatusFilter). */
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
+
     public Long getId() {
         return id;
+    }
+
+    public Instant getPasswordChangedAt() {
+        return passwordChangedAt;
+    }
+
+    public void setPasswordChangedAt(Instant passwordChangedAt) {
+        this.passwordChangedAt = passwordChangedAt;
+    }
+
+    public boolean hasSecurityQuestion() {
+        return securityQuestion != null && securityAnswerHash != null;
     }
 
     public UserData getUserData() {

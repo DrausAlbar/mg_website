@@ -28,9 +28,10 @@ public class AuthenticationRefresher {
      */
     public void refresh(String email, HttpServletRequest request, HttpServletResponse response) {
         CustomUserDetails freshDetails = (CustomUserDetails) userDetailsService.loadUserByUsername(email);
+        freshDetails.eraseCredentials();
 
         UsernamePasswordAuthenticationToken newAuth =
-                new UsernamePasswordAuthenticationToken(freshDetails, null, freshDetails.getAuthorities());
+                UsernamePasswordAuthenticationToken.authenticated(freshDetails, null, freshDetails.getAuthorities());
         newAuth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();

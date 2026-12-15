@@ -1,5 +1,8 @@
 package com.microgames.website.controllers;
 
+import java.util.List;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -53,7 +56,12 @@ public class CompleteProfileController {
             return "complete-profile";
         }
 
-        profileCompletionService.completeProfile(principal.getUserData().getId(), registerUsernameDTO);
+        try {
+            profileCompletionService.completeProfile(principal.getId(), registerUsernameDTO);
+        } catch (DataIntegrityViolationException e) {
+            model.addAttribute("errors", List.of("Ese nombre de usuario ya está en uso."));
+            return "complete-profile";
+        }
         authenticationRefresher.refresh(principal.getUsername(), request, response);
 
         return "redirect:/home";

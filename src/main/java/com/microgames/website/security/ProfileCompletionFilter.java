@@ -5,26 +5,30 @@ import java.util.Set;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import com.microgames.website.entities.UserData;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-@Component
+
+/**
+ * Obliga a completar el perfil antes de usar el resto de la web.
+ * No es un @Component: se crea en SecurityConfig para que solo corra dentro de la
+ * cadena de Spring Security (y no también como filtro suelto del contenedor).
+ */
 public class ProfileCompletionFilter extends OncePerRequestFilter {
 
-    private static final int REGISTER_STATUS_COMPLETE = 2;
-    private static final String COMPLETE_PROFILE_PATH = "/complete-profile";
+    public static final int REGISTER_STATUS_COMPLETE = 2;
+    public static final String COMPLETE_PROFILE_PATH = "/complete-profile";
 
     // Rutas permitidas aunque el perfil esté incompleto
     private static final Set<String> ALLOWED_PATHS = Set.of(
             COMPLETE_PROFILE_PATH,
             "/logout",
-            "/login"
+            "/login",
+            "/error",
+            "/favicon.ico"
     );
 
     @Override
@@ -35,22 +39,21 @@ public class ProfileCompletionFilter extends OncePerRequestFilter {
 
         if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof CustomUserDetails principal) {
 
-            UserData userData = principal.getUserData();
-            String path = request.getRequestURI();
-            boolean profileIncomplete = userData.getRegisterStatus() < REGISTER_STATUS_COMPLETE;
+            String path = RequestPaths.pathWithinApplication(request);
+            boolean profileIncomplete = principal.getRegisterStatus() < REGISTER_STATUS_COMPLETE;
 
             boolean isAllowedPath = ALLOWED_PATHS.contains(path)
                     || path.startsWith("/css/")
                     || path.startsWith("/js/")
                     || path.startsWith("/images/");
 
-            // Caso 1: perfil incompleto intentando ir a cualquier ruta no permitida -> forzar a /complete-profile
+            // Perfil incompleto intentando ir a cualquier ruta no permitida -> forzar a /complete-profile
             if (profileIncomplete && !isAllowedPath) {
                 response.sendRedirect(request.getContextPath() + COMPLETE_PROFILE_PATH);
                 return;
             }
 
-            // Caso 2 (nuevo): perfil YA completo intentando entrar a /complete-profile -> sacarlo de ahí
+            // Perfil ya completo intentando entrar a /complete-profile -> sacarlo de ahí
             if (!profileIncomplete && path.equals(COMPLETE_PROFILE_PATH)) {
                 response.sendRedirect(request.getContextPath() + "/home");
                 return;

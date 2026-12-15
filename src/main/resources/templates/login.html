@@ -1,45 +1,70 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es" >
-<head th:replace="~{fragments/microgames_fr.html ::es_head}">
-Error: Head -fr
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/microgames_fr.html :: es_head}">
+    Error: Head -fr
 </head>
 
 <body>
-<header th:replace="~{fragments/microgames_fr.html ::es_header}">
+<header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
 
-</header>
-<main>
-  <h3>Iniciar sesión</h3>
+<main class="d-flex justify-content-center">
+    <div class="col-11 col-sm-8 col-md-5 col-lg-4">
 
-    <div th:if="${param.registered}">
-        <p>Registro completado. Ya puedes iniciar sesión.</p>
-    </div>
+        <div class="mg-panel">
 
-    <div th:if="${param.error}">
-        <p th:switch="${param.error[0]}">
-            <span th:case="'locked'">Tu cuenta está bloqueada temporalmente. Inténtalo de nuevo más tarde.</span>
-            <span th:case="'banned'">Tu cuenta ha sido suspendida. Contacta con soporte.</span>
-            <span th:case="'bad_credentials'">Correo o contraseña incorrectos.</span>
-            <span th:case="*">Ha ocurrido un error al iniciar sesión.</span>
-        </p>
-    </div>
+            <h4 class="text-center mb-4">Iniciar sesión</h4>
 
-    <form th:action="@{/login}" method="post">
-        <div>
-            <label for="email">Correo electrónico</label>
-            <input type="email" id="email" name="email" required>
+            <div th:if="${param.registered}" class="alert alert-success">
+                Registro completado. Ya puedes iniciar sesión.
+            </div>
+            <div th:if="${param.reset}" class="alert alert-success">
+                Contraseña cambiada. Ya puedes iniciar sesión con la nueva.
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger" th:switch="${param.error[0]}">
+                <span th:case="'banned'">Tu cuenta ha sido suspendida. Contacta con soporte.</span>
+                <span th:case="'password_changed'">Tu contraseña ha cambiado. Inicia sesión de nuevo.</span>
+                <span th:case="'too_many'">Demasiados intentos fallidos desde tu conexión. Espera unos minutos.</span>
+                <span th:case="'bad_credentials'">Correo o contraseña incorrectos. Tras varios intentos fallidos la cuenta se bloquea durante 15 minutos.</span>
+                <span th:case="*">Ha ocurrido un error al iniciar sesión.</span>
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="email" class="form-label">Correo electrónico</label>
+                    <input type="email" id="email" name="email" class="form-control"
+                           th:value="${lastEmail}" th:autofocus="${lastEmail == null}"
+                           autocomplete="email" maxlength="100" required>
+                    <div class="small mt-1" th:if="${lastEmail}">
+                        ¿No eres tú? <a th:href="@{/login(forget)}">Usar otra cuenta</a>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           th:autofocus="${lastEmail != null}"
+                           autocomplete="current-password" maxlength="64" required>
+                </div>
+                <div class="small text-end mb-2">
+                    <a th:href="@{/forgot-password}">¿Olvidaste tu contraseña?</a>
+                </div>
+                <div class="form-check mb-4">
+                    <input type="checkbox" id="remember-me" name="remember-me" class="form-check-input">
+                    <label for="remember-me" class="form-check-label">Recordarme en este equipo (30 días)</label>
+                </div>
+                <button type="submit" class="btn btn-mg w-100">Entrar</button>
+            </form>
+
+            <p class="text-center mt-3 mb-0">
+                ¿No tienes cuenta? <a th:href="@{/register}">Regístrate</a>
+            </p>
+
         </div>
-        <div>
-            <label for="password">Contraseña</label>
-            <input type="password" id="password" name="password" required>
-        </div>
-        <button type="submit">Entrar</button>
-    </form>
+    </div>
 </main>
 
-<footer th:replace="~{fragments/microgames_fr.html ::es_footer}">
+<footer th:replace="~{fragments/microgames_fr.html :: es_footer}"></footer>
 
-</footer>
 </body>
-
 </html>

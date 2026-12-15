@@ -1,5 +1,6 @@
 package com.microgames.website.services;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +14,7 @@ import com.microgames.website.entities.UserData;
 import com.microgames.website.entities.UserSecurity;
 import com.microgames.website.repository.AuthorityRepository;
 import com.microgames.website.repository.UserDataRepository;
+import com.microgames.website.util.PasswordPolicy;
 
 @Service
 public class UserRegistrationService {
@@ -32,14 +34,12 @@ public class UserRegistrationService {
     }
 
     public List<String> validate(RegisterDTO dto) {
-        List<String> errors = new java.util.ArrayList<>();
+        List<String> errors = new ArrayList<>();
 
-        if (userDataRepository.findByEmail(dto.getEmail()).isPresent()) {
+        if (userDataRepository.existsByEmail(dto.getEmail())) {
             errors.add("Ese correo ya está registrado.");
         }
-        if (!dto.getPassword().equals(dto.getConfirmPassword())) {
-            errors.add("Las contraseñas no coinciden.");
-        }
+        errors.addAll(PasswordPolicy.validate(dto.getPassword(), dto.getConfirmPassword()));
         return errors;
     }
 

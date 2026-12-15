@@ -11,11 +11,10 @@ import com.microgames.website.entities.UserData;
 import com.microgames.website.entities.UserProfile;
 import com.microgames.website.repository.UserDataRepository;
 import com.microgames.website.repository.UserProfileRepository;
+import com.microgames.website.security.ProfileCompletionFilter;
 
 @Service
 public class ProfileCompletionService {
-
-    private static final int REGISTER_STATUS_COMPLETE = 2;
 
     private final UserDataRepository userDataRepository;
     private final UserProfileRepository userProfileRepository;
@@ -35,6 +34,7 @@ public class ProfileCompletionService {
         return errors;
     }
 
+    /** Lanza DataIntegrityViolationException si otro usuario se queda el nombre a la vez. */
     @Transactional
     public void completeProfile(Long userId, RegisterUsernameDTO dto) {
         UserData userData = userDataRepository.findById(userId)
@@ -47,8 +47,8 @@ public class ProfileCompletionService {
         }
 
         profile.setUsername(dto.getUsername());
-        userData.setRegisterStatus(REGISTER_STATUS_COMPLETE);
+        userData.setRegisterStatus(ProfileCompletionFilter.REGISTER_STATUS_COMPLETE);
 
-        userDataRepository.save(userData); // cascade ALL persiste/actualiza el UserProfile
+        userDataRepository.saveAndFlush(userData); // flush: el fallo de unicidad salta aquí y no al hacer commit
     }
 }

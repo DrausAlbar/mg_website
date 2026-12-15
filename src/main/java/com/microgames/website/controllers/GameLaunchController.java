@@ -21,13 +21,11 @@ public class GameLaunchController {
     }
 
     /** Requiere sesión (SecurityConfig: anyRequest().authenticated()) y token CSRF (formulario POST). */
-@PostMapping("/play")
-public String play(@AuthenticationPrincipal CustomUserDetails principal) {
-    String authority = principal.getAuthorities().stream()
-            .findFirst()
-            .map(a -> a.getAuthority())
-            .orElse("ROLE_USER");
-    String token = gameLaunchService.issueToken(principal.getUserData().getId(), authority);
-    return "redirect:" + gameUrl + "/sso?token=" + token;
+    @PostMapping("/play")
+    public String play(@AuthenticationPrincipal CustomUserDetails principal) {
+        String authority = principal.getAuthorityName() != null ? principal.getAuthorityName() : "ROLE_USER";
+        String token = gameLaunchService.issueToken(principal.getId(), authority);
+        // El juego (Fallen Empire, SsoController) espera GET /sso?token=...
+        return "redirect:" + gameUrl + "/sso?token=" + token;
     }
 }

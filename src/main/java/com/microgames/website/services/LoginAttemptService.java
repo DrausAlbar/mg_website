@@ -10,8 +10,10 @@ import com.microgames.website.repository.UserDataRepository;
 @Service
 public class LoginAttemptService {
 
-    private static final int MAX_ATTEMPTS = 3;
+    private static final int MAX_ATTEMPTS = 5;
     private static final long LOCK_MINUTES = 15;
+    /** Si el último fallo es más antiguo que esto, el contador vuelve a empezar. */
+    private static final long ATTEMPT_WINDOW_MINUTES = 15;
 
     private final UserDataRepository userDataRepository;
 
@@ -23,7 +25,13 @@ public class LoginAttemptService {
     public void registerFailure(String email) {
         userDataRepository.findByEmail(email).ifPresent(user -> {
             LocalDateTime now = LocalDateTime.now();
-            int attempts = user.getFailedAttempts() + 1;
+
+            int previous = user.getFailedAttempts();
+            if (user.getLastAttempt() == null
+                    || user.getLastAttempt().isBefore(now.minusMinutes(ATTEMPT_WINDOW_MINUTES))) {
+                previous = 0;
+            }
+            int attempts = previous + 1;
             user.setLastAttempt(now);
 
             if (attempts >= MAX_ATTEMPTS) {
@@ -32,7 +40,6 @@ public class LoginAttemptService {
             } else {
                 user.setFailedAttempts(attempts);
             }
-            userDataRepository.save(user);
         });
     }
 
@@ -41,7 +48,6 @@ public class LoginAttemptService {
         userDataRepository.findById(userId).ifPresent(user -> {
             user.setFailedAttempts(0);
             user.setLockedUntil(null);
-            userDataRepository.save(user);
         });
     }
 }

@@ -11,7 +11,7 @@
 <main class="d-flex justify-content-center">
     <div class="col-11 col-sm-8 col-md-5 col-lg-4">
 
-        <div class="p-4" style="background-color:#1E293B; border-radius:10px; border:1px solid #475569;">
+        <div class="mg-panel">
 
             <h4 class="text-center mb-4">Crear cuenta</h4>
 
@@ -27,14 +27,14 @@
                 <div class="mb-3">
                     <label for="email" class="form-label">Correo electrónico</label>
                     <input type="email" id="email" class="form-control" th:field="*{email}"
-                           placeholder="tucorreo@ejemplo.com" autocomplete="email">
+                           placeholder="tucorreo@ejemplo.com" autocomplete="email" maxlength="100">
                     <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
                 </div>
 
                 <div class="mb-3">
                     <label for="password" class="form-label">Contraseña</label>
                     <input type="password" id="password" class="form-control" th:field="*{password}"
-                           placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+                           placeholder="Mínimo 8 caracteres" autocomplete="new-password" maxlength="64">
                     <div class="text-danger small" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
                 </div>
 
@@ -45,7 +45,7 @@
                     <div class="text-danger small" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
                 </div>
 
-                <button type="submit" class="btn w-100" style="background-color:#38BDF8; color:#0F172A; font-weight:bold;">
+                <button type="submit" class="btn btn-mg w-100">
                     Registrarme
                 </button>
 

@@ -6,7 +6,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
-import com.microgames.website.entities.UserData;
 import com.microgames.website.services.LoginAttemptService;
 
 import jakarta.servlet.ServletException;
@@ -15,8 +14,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class CustomAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
-
-    private static final int REGISTER_STATUS_COMPLETE = 2;
 
     private final LoginAttemptService loginAttemptService;
 
@@ -29,14 +26,13 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
                                          Authentication authentication) throws IOException, ServletException {
 
         CustomUserDetails principal = (CustomUserDetails) authentication.getPrincipal();
-        UserData userData = principal.getUserData();
 
-        loginAttemptService.registerSuccess(userData.getId());
+        loginAttemptService.registerSuccess(principal.getId());
+        LastLoginCookie.write(principal.getUsername(), request, response);
 
-        if (userData.getRegisterStatus() < REGISTER_STATUS_COMPLETE) {
-            response.sendRedirect("/complete-profile");
-        } else {
-            response.sendRedirect("/home");
-        }
+        String target = principal.getRegisterStatus() < ProfileCompletionFilter.REGISTER_STATUS_COMPLETE
+                ? ProfileCompletionFilter.COMPLETE_PROFILE_PATH
+                : "/home";
+        response.sendRedirect(request.getContextPath() + target);
     }
 }
