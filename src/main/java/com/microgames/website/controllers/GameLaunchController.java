@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.microgames.website.security.CustomUserDetails;
 import com.microgames.website.services.GameLaunchService;
@@ -28,13 +29,18 @@ public class GameLaunchController {
         this.gamePublicPort = gamePublicPort;
     }
 
-    /** Requiere sesión (SecurityConfig: anyRequest().authenticated()) y token CSRF (formulario POST). */
+    /**
+     * Requiere sesión (SecurityConfig: anyRequest().authenticated()) y token CSRF (formulario POST).
+     * game: invitación desde el chat; el juego intenta unir al jugador a esa partida al entrar.
+     */
     @PostMapping("/play")
-    public String play(@AuthenticationPrincipal CustomUserDetails principal, HttpServletRequest request) {
+    public String play(@AuthenticationPrincipal CustomUserDetails principal,
+                       @RequestParam(name = "game", required = false) Long game,
+                       HttpServletRequest request) {
         String authority = principal.getAuthorityName() != null ? principal.getAuthorityName() : "ROLE_USER";
         String token = gameLaunchService.issueToken(principal.getId(), authority);
         // El juego (Fallen Empire, SsoController) espera GET /sso?token=...
-        return "redirect:" + publicGameUrl(request) + "/sso?token=" + token;
+        return "redirect:" + publicGameUrl(request) + "/sso?token=" + token + (game != null ? "&join=" + game : "");
     }
 
     /**

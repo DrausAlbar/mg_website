@@ -8,14 +8,16 @@
 <body>
 <header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
 
-<main class="container">
+<main class="container-fluid">
+    <!-- Menú pegado a la izquierda de la página; el contenido, centrado en el resto -->
     <div class="row g-4">
 
-        <div class="col-12 col-lg-3">
+        <div class="col-12 col-lg-auto mg-side-col">
             <nav th:replace="~{fragments/microgames_fr.html :: account_nav('profile')}"></nav>
         </div>
 
-        <div class="col-12 col-lg-9">
+        <div class="col-12 col-lg">
+          <div class="mg-main-col">
 
             <div th:if="${accountMessage}" class="alert alert-success" th:text="${accountMessage}"></div>
             <div th:if="${accountErrors}" class="alert alert-danger">
@@ -94,6 +96,7 @@
 
                 <button type="submit" class="btn btn-mg">Guardar perfil</button>
             </form>
+          </div>
         </div>
     </div>
 </main>

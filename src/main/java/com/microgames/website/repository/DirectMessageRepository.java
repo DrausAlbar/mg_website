@@ -13,15 +13,17 @@ import com.microgames.website.entities.DirectMessage;
 
 public interface DirectMessageRepository extends JpaRepository<DirectMessage, Long> {
 
-    /** Últimos mensajes entre a y b, del más nuevo al más antiguo. */
+    /** Últimos mensajes entre a y b que a no ha ocultado, del más nuevo al más antiguo. */
     @Query("SELECT m FROM DirectMessage m "
-         + "WHERE (m.sender.id = :a AND m.recipient.id = :b) OR (m.sender.id = :b AND m.recipient.id = :a) "
+         + "WHERE ((m.sender.id = :a AND m.recipient.id = :b AND m.hiddenBySender = false) "
+         + "    OR (m.sender.id = :b AND m.recipient.id = :a AND m.hiddenByRecipient = false)) "
          + "ORDER BY m.id DESC")
     List<DirectMessage> findLatest(@Param("a") Long a, @Param("b") Long b, Pageable page);
 
-    /** Mensajes entre a y b posteriores a afterId, en orden. */
+    /** Mensajes entre a y b posteriores a afterId que a no ha ocultado, en orden. */
     @Query("SELECT m FROM DirectMessage m "
-         + "WHERE ((m.sender.id = :a AND m.recipient.id = :b) OR (m.sender.id = :b AND m.recipient.id = :a)) "
+         + "WHERE ((m.sender.id = :a AND m.recipient.id = :b AND m.hiddenBySender = false) "
+         + "    OR (m.sender.id = :b AND m.recipient.id = :a AND m.hiddenByRecipient = false)) "
          + "AND m.id > :afterId ORDER BY m.id ASC")
     List<DirectMessage> findAfter(@Param("a") Long a, @Param("b") Long b, @Param("afterId") Long afterId,
                                   Pageable page);

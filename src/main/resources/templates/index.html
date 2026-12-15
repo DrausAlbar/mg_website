@@ -9,11 +9,11 @@
 <body>
 <header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
 
-<main class="container">
+<main class="container-fluid">
 
     <!-- Fallen Empire: arriba y centrado, debajo de los enlaces principales -->
-    <div class="text-center mb-4">
-        <form sec:authorize="isAuthenticated()" th:action="@{/play}" method="post" class="d-inline">
+    <div class="container text-center mb-4">
+        <form sec:authorize="isAuthenticated()" th:action="@{/play}" method="post" target="_blank" class="d-inline">
             <button type="submit" class="btn btn-mg btn-play">
                 <i class="fa-solid fa-shuttle-space"></i> Jugar Fallen Empire
             </button>
@@ -24,20 +24,22 @@
     </div>
 
     <th:block sec:authorize="isAuthenticated()">
-        <div class="alert alert-warning" th:if="${!#authentication.principal.securityQuestionSet}">
+        <div class="container alert alert-warning" th:if="${!#authentication.principal.securityQuestionSet}">
             <i class="fa-solid fa-shield-halved"></i>
             Configura tu <a th:href="@{/account/security}">pregunta de seguridad</a> para poder recuperar tu contraseña si la olvidas.
         </div>
     </th:block>
 
+    <!-- Menú pegado a la izquierda de la página; las noticias, centradas en el resto -->
     <div class="row g-4">
 
-        <div class="col-12 col-lg-3">
+        <div class="col-12 col-lg-auto mg-side-col">
             <nav th:replace="~{fragments/microgames_fr.html :: home_nav('news')}"></nav>
         </div>
 
         <!-- Noticias (tabla web_dashboard, las 10 más recientes) -->
-        <div class="col-12 col-lg-9">
+        <div class="col-12 col-lg">
+          <div class="mg-main-col">
             <h4 class="mb-3"><i class="fa-solid fa-newspaper"></i> Noticias</h4>
 
             <div th:if="${news.isEmpty()}" class="mg-panel text-secondary">
@@ -57,6 +59,7 @@
                 <h5 class="mb-2" th:text="${n.title}">Título</h5>
                 <p class="mg-news-body mb-0" th:text="${n.news}">Texto de la noticia</p>
             </article>
+          </div>
         </div>
     </div>
 </main>

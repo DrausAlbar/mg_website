@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.microgames.website.dto.SocialViews.ChatMessageView;
 import com.microgames.website.dto.SocialViews.ChatUpdate;
+import com.microgames.website.dto.SocialViews.InviteGameView;
 import com.microgames.website.entities.DirectMessage;
 import com.microgames.website.repository.DirectMessageRepository;
 import com.microgames.website.repository.UserDataRepository;
@@ -40,15 +41,46 @@ public class MessageService {
     private final UserDataRepository userDataRepository;
     private final FriendshipService friendshipService;
     private final PresenceService presenceService;
+    private final GameInviteService gameInviteService;
 
     public MessageService(DirectMessageRepository messageRepository,
                           UserDataRepository userDataRepository,
                           FriendshipService friendshipService,
-                          PresenceService presenceService) {
+                          PresenceService presenceService,
+                          GameInviteService gameInviteService) {
         this.messageRepository = messageRepository;
         this.userDataRepository = userDataRepository;
         this.friendshipService = friendshipService;
         this.presenceService = presenceService;
+        this.gameInviteService = gameInviteService;
+    }
+
+    /** Partidas de Fallen Empire a las que se puede invitar a ese amigo. */
+    @Transactional(readOnly = true)
+    public List<InviteGameView> invitableGames(Long me, String friendUsername) {
+        Long friend = friendshipService.requireFriend(me, friendUsername);
+        return gameInviteService.invitableGames(me, friend);
+    }
+
+    /**
+     * Invita a un amigo a una partida: un mensaje con un botón para unirse. Solo a partidas en las que está quien
+     * invita, sin terminar, con plazas y en las que el amigo aún no está; al pulsar el botón, el juego vuelve a
+     * comprobarlo todo al unirlo.
+     */
+    @Transactional
+    public ChatMessageView invite(Long me, String friendUsername, long gameId) {
+        Long friend = friendshipService.requireFriend(me, friendUsername);
+        InviteGameView game = gameInviteService.invitableGames(me, friend).stream()
+                .filter(g -> g.id() == gameId)
+                .findFirst()
+                .orElseThrow(() -> new SocialException("No puedes invitar a tu amigo a esa partida."));
+        checkRate(me);
+        DirectMessage saved = messageRepository.save(DirectMessage.invite(
+                userDataRepository.getReferenceById(me),
+                userDataRepository.getReferenceById(friend),
+                "Te invito a la partida «" + game.name() + "» de Fallen Empire.",
+                game.id()));
+        return toView(saved, me);
     }
 
     /** Envía un mensaje a un amigo. */
@@ -94,6 +126,20 @@ public class MessageService {
         return new ChatUpdate(messages.stream().map(m -> toView(m, me)).toList(), presenceService.isOnline(friend));
     }
 
+    /**
+     * Borra un mensaje de la conversación con un amigo, solo para quien lo borra: se oculta, no se elimina, y el
+     * amigo lo sigue viendo. Vale para los enviados y para los recibidos.
+     */
+    @Transactional
+    public void hide(Long me, String friendUsername, long messageId) {
+        Long friend = friendshipService.requireFriend(me, friendUsername);
+        DirectMessage m = messageRepository.findById(messageId)
+                .filter(x -> (x.getSenderId().equals(me) && x.getRecipientId().equals(friend))
+                        || (x.getSenderId().equals(friend) && x.getRecipientId().equals(me)))
+                .orElseThrow(() -> new SocialException("Ese mensaje no existe."));
+        m.hideFor(me);
+    }
+
     /** Mensajes sin leer por remitente. */
     @Transactional(readOnly = true)
     public Map<Long, Long> unreadBySender(Long me) {
@@ -119,6 +165,7 @@ public class MessageService {
     }
 
     private static ChatMessageView toView(DirectMessage m, Long me) {
-        return new ChatMessageView(m.getId(), m.getSenderId().equals(me), m.getContent(), m.getSentAt().toEpochMilli());
+        return new ChatMessageView(m.getId(), m.getSenderId().equals(me), m.getContent(), m.getSentAt().toEpochMilli(),
+                m.getInviteGameId());
     }
 }

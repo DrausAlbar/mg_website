@@ -23,6 +23,9 @@ window.MgSocial = (function () {
             }
         }
         const response = await fetch(base + path.replace(/^\//, ''), opts);
+        if (response.status === 204) {
+            return null; // acción sin respuesta (borrar un mensaje)
+        }
         const type = response.headers.get('Content-Type') || '';
         if (response.redirected || !type.includes('application/json')) {
             if (response.ok || response.redirected) {
@@ -37,5 +40,12 @@ window.MgSocial = (function () {
         return data;
     }
 
-    return { base: base, api: api };
+    /** Nombre del parámetro y valor del token CSRF, para los formularios que crean los scripts (null sin sesión). */
+    function csrf() {
+        const param = meta('mg-csrf-param');
+        const token = meta('mg-csrf-token');
+        return param && token ? { param: param, token: token } : null;
+    }
+
+    return { base: base, api: api, csrf: csrf };
 })();

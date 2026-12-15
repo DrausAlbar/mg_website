@@ -214,10 +214,14 @@ footer {
 /* ---------- Social ---------- */
 
 /* Punto de estado: gris desconectado, verde conectado */
+/* Punto de conexión. El borde oscuro (fondo del tema) y el anillo claro lo separan de lo que tenga detrás aunque sea
+   del mismo color, por ejemplo el amigo elegido resaltado con un tema verde. */
 .mg-dot {
     display: inline-block;
+    box-sizing: content-box;
     width: 10px;
     height: 10px;
+    border: 2px solid var(--mg-base);
     border-radius: 50%;
     background-color: var(--mg-muted);
     margin-right: 8px;
@@ -226,7 +230,7 @@ footer {
 
 .mg-dot.online {
     background-color: #22C55E;
-    box-shadow: 0 0 6px #22C55E;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), 0 0 6px #22C55E;
 }
 
 .mg-friend {
@@ -286,6 +290,93 @@ footer {
     text-align: right;
 }
 
+/* Botón de borrar (ocultar) un mensaje: aparece al pasar por encima del mensaje */
+.mg-msg-hide {
+    padding: 0;
+    margin-right: 8px;
+    border: 0;
+    background: none;
+    color: inherit;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.mg-msg:hover .mg-msg-hide,
+.mg-msg-hide:focus {
+    opacity: 1;
+}
+
+/* Invitación a una partida dentro del chat */
+.mg-msg-invite {
+    border: 2px solid var(--mg-accent);
+}
+
+.mg-invite-panel {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--mg-border);
+    border-radius: 8px;
+    background-color: var(--mg-surface);
+}
+
+/* Página social: ficha del amigo encima del chat */
+.mg-chat-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 3px solid var(--mg-bar);
+}
+
+.mg-avatar {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    color: var(--mg-accent);
+    background-color: var(--mg-surface);
+    border: 2px solid var(--mg-accent);
+}
+
+/* Página social: columna de amigos a la derecha, estrecha y con la línea vertical del tema a su izquierda */
+@media (min-width: 992px) {
+    .mg-friends-col {
+        width: 270px;
+        margin-right: 1.5rem;
+        padding-left: 1.5rem;
+        border-left: 3px solid var(--mg-bar);
+    }
+}
+
+.mg-friend-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    color: var(--mg-text);
+    text-decoration: none;
+}
+
+.mg-friend-link:hover {
+    background-color: var(--mg-raised);
+    color: var(--mg-text);
+}
+
+.mg-friend-link.active {
+    background-color: var(--mg-accent);
+    color: var(--mg-on-accent);
+}
+
+.mg-friend-link .mg-dot {
+    margin-right: 0;
+}
+
 
 /* ---------- Menús laterales (Inicio y Mi cuenta) ---------- */
 
@@ -307,6 +398,34 @@ footer {
     .mg-side-nav {
         position: sticky;
         top: 20px;
+    }
+}
+
+/* Menús laterales (Inicio, Mi cuenta): sin fondo, título centrado con una línea del tema debajo y, en pantalla ancha,
+   pegados a la izquierda de la página con una línea vertical del tema que los separa del contenido */
+
+.mg-side-title {
+    text-align: center;
+    color: var(--mg-text);
+    font-weight: bold;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 3px solid var(--mg-bar);
+    border-radius: 2px;
+}
+
+/* Contenido junto al menú lateral: centrado y con el ancho de un .container, aunque la fila ocupe toda la página */
+.mg-main-col {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+@media (min-width: 992px) {
+    .mg-side-col {
+        width: 240px;              /* ancho fijo: el menú queda a la izquierda de la página */
+        margin-left: 1.5rem;       /* separación estética del borde */
+        padding-right: 1.5rem;
+        border-right: 3px solid var(--mg-bar);
     }
 }
 

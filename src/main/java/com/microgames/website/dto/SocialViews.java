@@ -8,8 +8,11 @@ public final class SocialViews {
     private SocialViews() {
     }
 
-    /** Un amigo en la lista: si está conectado y cuántos mensajes suyos quedan por leer. */
-    public record FriendView(String username, boolean online, long unread) {
+    /**
+     * Un amigo en la lista: su avatar (clase de Font Awesome), si está conectado y cuántos mensajes suyos quedan
+     * por leer.
+     */
+    public record FriendView(String username, String avatarIcon, boolean online, long unread) {
     }
 
     /** Solicitud de amistad pendiente (recibida o enviada). */
@@ -26,8 +29,15 @@ public final class SocialViews {
     public record FriendsUpdate(List<FriendView> friends, long pendingRequests) {
     }
 
-    /** Un mensaje del chat; mine = lo envió el usuario que consulta. */
-    public record ChatMessageView(Long id, boolean mine, String content, long sentAtEpochMs) {
+    /**
+     * Un mensaje del chat; mine = lo envió el usuario que consulta. inviteGameId: partida de Fallen Empire a la que
+     * invita (null si es un mensaje normal).
+     */
+    public record ChatMessageView(Long id, boolean mine, String content, long sentAtEpochMs, Long inviteGameId) {
+    }
+
+    /** Partida a la que se puede invitar a un amigo. */
+    public record InviteGameView(long id, String name) {
     }
 
     /** Respuesta de /social/api/chat/{usuario}. */

@@ -1,3 +1,5 @@
+<!-- Menús laterales: van en una columna .mg-side-col (pegada a la izquierda de la página, con la línea vertical del
+     tema) y el contenido en .col-lg > .mg-main-col. Ver index.html y account-*.html. -->
 <!--Actualizaciones pendientes:
     CSS dinámico
     Multilenguaje
@@ -13,6 +15,7 @@
     <th:block sec:authorize="isAuthenticated()">
         <meta name="mg-csrf-header" th:content="${_csrf.headerName}">
         <meta name="mg-csrf-token" th:content="${_csrf.token}">
+        <meta name="mg-csrf-param" th:content="${_csrf.parameterName}">
     </th:block>
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
@@ -53,8 +56,8 @@
 </header>
 
 <!-- Menú lateral de Inicio. active: news -->
-<nav th:fragment="home_nav(active)" class="mg-panel mg-side-nav" aria-label="Menú de inicio">
-    <h6 class="text-secondary text-uppercase small mb-2 d-none d-lg-block">MicroGames</h6>
+<nav th:fragment="home_nav(active)" class="mg-side-nav" aria-label="Menú de inicio">
+    <h6 class="mg-side-title d-none d-lg-block">Microgames</h6>
     <ul class="nav nav-pills flex-row flex-lg-column gap-1">
         <li class="nav-item">
             <a class="nav-link" th:href="@{/home}" th:classappend="${active == 'news'} ? 'active'"
@@ -66,8 +69,8 @@
 </nav>
 
 <!-- Menú lateral de "Mi cuenta". active: profile | security -->
-<nav th:fragment="account_nav(active)" class="mg-panel mg-side-nav" aria-label="Menú de usuario">
-    <h6 class="text-secondary text-uppercase small mb-2 d-none d-lg-block">Mi cuenta</h6>
+<nav th:fragment="account_nav(active)" class="mg-side-nav" aria-label="Menú de usuario">
+    <h6 class="mg-side-title d-none d-lg-block">Mi cuenta</h6>
     <ul class="nav nav-pills flex-row flex-lg-column gap-1">
         <li class="nav-item">
             <a class="nav-link" th:href="@{/account/profile}" th:classappend="${active == 'profile'} ? 'active'"

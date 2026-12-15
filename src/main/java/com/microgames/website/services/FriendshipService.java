@@ -20,6 +20,7 @@ import com.microgames.website.entities.UserProfile;
 import com.microgames.website.repository.FriendshipRepository;
 import com.microgames.website.repository.UserDataRepository;
 import com.microgames.website.repository.UserProfileRepository;
+import com.microgames.website.util.ProfileOptions;
 
 @Service
 public class FriendshipService {
@@ -145,7 +146,7 @@ public class FriendshipService {
     @Transactional(readOnly = true)
     public SocialOverview overview(Long me, Map<Long, Long> unreadBySender) {
         List<Friendship> all = friendshipRepository.findAllForUser(me);
-        Map<Long, String> names = usernames(all.stream().map(f -> f.getOtherUserId(me)).collect(Collectors.toSet()));
+        Map<Long, UserProfile> profiles = profiles(all.stream().map(f -> f.getOtherUserId(me)).collect(Collectors.toSet()));
 
         List<FriendView> friends = new ArrayList<>();
         List<FriendRequestView> incoming = new ArrayList<>();
@@ -153,9 +154,12 @@ public class FriendshipService {
 
         for (Friendship f : all) {
             Long other = f.getOtherUserId(me);
-            String name = names.getOrDefault(other, "(sin nombre)");
+            UserProfile profile = profiles.get(other);
+            String name = profile != null ? profile.getUsername() : "(sin nombre)";
+            String avatar = ProfileOptions.avatarIcon(profile != null ? profile.getAvatarImg() : ProfileOptions.DEFAULT_ID);
             if (f.getStatus() == FriendshipStatus.ACCEPTED) {
-                friends.add(new FriendView(name, presenceService.isOnline(other), unreadBySender.getOrDefault(other, 0L)));
+                friends.add(new FriendView(name, avatar, presenceService.isOnline(other),
+                        unreadBySender.getOrDefault(other, 0L)));
             } else {
                 var view = new FriendRequestView(f.getId(), name, f.getCreatedAt().toEpochMilli());
                 (f.getRequesterId().equals(me) ? outgoing : incoming).add(view);
@@ -181,9 +185,19 @@ public class FriendshipService {
         return userProfileRepository.findById(userId).map(UserProfile::getUsername).orElse("(sin nombre)");
     }
 
-    private Map<Long, String> usernames(Set<Long> ids) {
-        Map<Long, String> names = new HashMap<>();
-        userProfileRepository.findAllById(ids).forEach(p -> names.put(p.getId(), p.getUsername()));
-        return names;
+    private Map<Long, UserProfile> profiles(Set<Long> ids) {
+        Map<Long, UserProfile> profiles = new HashMap<>();
+        userProfileRepository.findAllById(ids).forEach(p -> profiles.put(p.getId(), p));
+        return profiles;
+    }
+
+    /** Ficha de un amigo para la cabecera del chat (nombre y avatar), o SocialException si no sois amigos. */
+    @Transactional(readOnly = true)
+    public FriendView friend(Long me, String username, Map<Long, Long> unreadBySender) {
+        Long other = requireFriend(me, username);
+        UserProfile profile = userProfileRepository.findById(other).orElse(null);
+        String name = profile != null ? profile.getUsername() : username;
+        String avatar = ProfileOptions.avatarIcon(profile != null ? profile.getAvatarImg() : ProfileOptions.DEFAULT_ID);
+        return new FriendView(name, avatar, presenceService.isOnline(other), unreadBySender.getOrDefault(other, 0L));
     }
 }

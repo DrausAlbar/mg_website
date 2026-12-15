@@ -8,97 +8,153 @@
 <body>
 <header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
 
-<main class="container">
+<!-- Social: en el centro, el amigo elegido (?u=usuario) con su ficha arriba y vuestros mensajes; a la derecha,
+     "Agregar amigo", la lista de amigos y las solicitudes. -->
+<main class="container-fluid">
 
     <div th:if="${socialMessage}" class="alert alert-success" th:text="${socialMessage}"></div>
     <div th:if="${socialError}" class="alert alert-danger" th:text="${socialError}"></div>
     <div id="social-news" class="alert alert-info d-none">
-        Hay novedades en tu lista de amigos. <a th:href="@{/social}">Actualizar</a>
+        Hay novedades en tu lista de amigos. <a th:href="${selected} ? @{/social(u=${selected.username})} : @{/social}">Actualizar</a>
     </div>
 
     <div class="row g-4">
 
-        <!-- Amigos -->
-        <div class="col-12 col-lg-7">
-            <div class="mg-panel">
-                <h4 class="mb-3"><i class="fa-solid fa-user-group"></i> Amigos
-                    <small class="text-secondary" th:text="'(' + ${overview.friends.size()} + ')'">(0)</small>
-                </h4>
+        <!-- Centro: ficha del amigo y chat -->
+        <div class="col-12 col-lg order-2 order-lg-1">
+          <div class="mg-main-col">
 
-                <p th:if="${overview.friends.isEmpty()}" class="mb-0 text-secondary">
+            <div class="mg-panel text-center text-secondary py-5" th:unless="${selected}">
+                <i class="fa-solid fa-comments fa-2x mb-3"></i>
+                <p class="mb-0" th:if="${overview.friends.isEmpty()}">
                     Aún no tienes amigos. Agrega a alguien por su nombre de usuario.
                 </p>
-
-                <ul id="friend-list" class="list-unstyled mb-0" th:unless="${overview.friends.isEmpty()}">
-                    <li th:each="f : ${overview.friends}" class="mg-friend" th:attr="data-username=${f.username}">
-                        <span class="mg-dot" th:classappend="${f.online} ? 'online' : ''"
-                              th:title="${f.online} ? 'Conectado' : 'Desconectado'"></span>
-                        <span class="mg-friend-name" th:text="${f.username}">amigo</span>
-                        <span class="badge rounded-pill text-bg-danger mg-unread"
-                              th:classappend="${f.unread == 0} ? 'd-none' : ''"
-                              th:text="${f.unread}" title="Mensajes sin leer">0</span>
-                        <span class="ms-auto d-flex gap-2">
-                            <a class="btn btn-sm btn-mg" th:href="@{/social/chat/{u}(u=${f.username})}">
-                                <i class="fa-solid fa-comment"></i> Chat
-                            </a>
-                            <form th:action="@{/social/friends/remove}" method="post"
-                                  onsubmit="return confirm('¿Eliminar a este amigo?');">
-                                <input type="hidden" name="username" th:value="${f.username}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar amigo">
-                                    <i class="fa-solid fa-user-minus"></i>
-                                </button>
-                            </form>
-                        </span>
-                    </li>
-                </ul>
+                <p class="mb-0" th:unless="${overview.friends.isEmpty()}">
+                    Elige un amigo de la lista para ver vuestros mensajes.
+                </p>
             </div>
+
+            <div class="mg-panel" th:if="${selected}">
+
+                <!-- Ficha del amigo -->
+                <div class="mg-chat-head">
+                    <span class="mg-avatar"><i class="fa-solid" th:classappend="${selected.avatarIcon}"></i></span>
+                    <div class="me-auto">
+                        <h4 class="mb-0" th:text="${selected.username}">amigo</h4>
+                        <span class="small text-secondary">
+                            <span id="chat-dot" class="mg-dot" th:classappend="${selected.online} ? 'online' : ''"></span><span
+                                  id="chat-status" th:text="${selected.online} ? 'conectado' : 'desconectado'">desconectado</span>
+                        </span>
+                    </div>
+                    <form th:action="@{/social/friends/remove}" method="post"
+                          onsubmit="return confirm('¿Eliminar a este amigo? Ya no podréis ver vuestros mensajes.');">
+                        <input type="hidden" name="username" th:value="${selected.username}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-solid fa-user-minus"></i> Eliminar amigo
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Mensajes -->
+                <div id="chat-messages" class="mg-chat" aria-live="polite">
+                    <p id="chat-empty" class="text-secondary text-center my-auto">Cargando mensajes…</p>
+                </div>
+
+                <div id="chat-error" class="alert alert-danger py-2 mt-2 d-none"></div>
+
+                <form id="chat-form" class="mt-3">
+                    <textarea id="chat-input" class="form-control" rows="2" th:maxlength="${maxLength}"
+                              placeholder="Escribe un mensaje… (Enter envía, Mayús+Enter salto de línea)"></textarea>
+                    <div class="d-flex align-items-center gap-2 mt-2">
+                        <small class="text-secondary me-auto"><span id="chat-count">0</span> / <span th:text="${maxLength}">500</span></small>
+                        <button type="button" id="invite-toggle" class="btn btn-outline-light"
+                                title="Invitar a una partida de Fallen Empire">
+                            <i class="fa-solid fa-shuttle-space"></i> Invitar
+                        </button>
+                        <button type="submit" class="btn btn-mg">
+                            <i class="fa-solid fa-paper-plane"></i> Enviar
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Invitar a una partida: las partidas de Fallen Empire en las que estás, con plazas libres -->
+                <div id="invite-panel" class="mg-invite-panel d-none">
+                    <p id="invite-empty" class="small text-secondary mb-0 d-none">
+                        No estás en ninguna partida con plazas libres a la que puedas invitar a tu amigo.
+                    </p>
+                    <div id="invite-choose" class="d-flex gap-2 d-none">
+                        <select id="invite-game" class="form-select form-select-sm" aria-label="Partida"></select>
+                        <button type="button" id="invite-send" class="btn btn-sm btn-mg text-nowrap">Enviar invitación</button>
+                    </div>
+                </div>
+                <noscript><p class="text-warning mt-2">El chat necesita JavaScript.</p></noscript>
+            </div>
+          </div>
         </div>
 
-        <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+        <!-- Derecha: agregar amigo, amigos y solicitudes -->
+        <aside class="col-12 col-lg-auto mg-friends-col order-1 order-lg-2 d-flex flex-column gap-3">
 
-            <!-- Agregar amigo -->
-            <div class="mg-panel">
-                <h5 class="mb-3"><i class="fa-solid fa-user-plus"></i> Agregar amigo</h5>
+            <div>
+                <h6 class="mg-side-title">Agregar amigo</h6>
                 <form th:action="@{/social/friends/request}" method="post" class="d-flex gap-2">
-                    <input type="text" name="username" class="form-control" placeholder="Nombre de usuario"
+                    <input type="text" name="username" class="form-control form-control-sm" placeholder="Nombre de usuario"
                            maxlength="20" pattern="[A-Za-z0-9_.\-]{3,20}" required>
-                    <button type="submit" class="btn btn-mg">Enviar</button>
+                    <button type="submit" class="btn btn-sm btn-mg" title="Enviar solicitud">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </button>
                 </form>
             </div>
 
-            <!-- Solicitudes recibidas -->
-            <div class="mg-panel">
-                <h5 class="mb-3"><i class="fa-solid fa-inbox"></i> Solicitudes recibidas</h5>
-                <p th:if="${overview.incoming.isEmpty()}" class="mb-0 text-secondary">No tienes solicitudes pendientes.</p>
+            <div>
+                <h6 class="mg-side-title">Amigos <span class="text-secondary" th:text="'(' + ${overview.friends.size()} + ')'">(0)</span></h6>
+                <p th:if="${overview.friends.isEmpty()}" class="small text-secondary mb-0">Todavía no tienes amigos.</p>
+                <ul id="friend-list" class="list-unstyled mb-0" th:unless="${overview.friends.isEmpty()}">
+                    <li th:each="f : ${overview.friends}" th:attr="data-username=${f.username}">
+                        <a class="mg-friend-link" th:href="@{/social(u=${f.username})}"
+                           th:classappend="${selected != null and selected.username == f.username} ? 'active' : ''">
+                            <span class="mg-dot" th:classappend="${f.online} ? 'online' : ''"
+                                  th:title="${f.online} ? 'Conectado' : 'Desconectado'"></span>
+                            <i class="fa-solid fa-fw" th:classappend="${f.avatarIcon}"></i>
+                            <span class="mg-friend-name" th:text="${f.username}">amigo</span>
+                            <span class="badge rounded-pill text-bg-danger mg-unread ms-auto"
+                                  th:classappend="${f.unread == 0} ? 'd-none' : ''"
+                                  th:text="${f.unread}" title="Mensajes sin leer">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div th:unless="${overview.incoming.isEmpty()}">
+                <h6 class="mg-side-title">Solicitudes recibidas</h6>
                 <ul class="list-unstyled mb-0">
                     <li th:each="r : ${overview.incoming}" class="mg-friend">
                         <span class="mg-friend-name" th:text="${r.username}">usuario</span>
-                        <span class="ms-auto d-flex gap-2">
+                        <span class="ms-auto d-flex gap-1">
                             <form th:action="@{/social/friends/{id}/accept(id=${r.id})}" method="post">
-                                <button type="submit" class="btn btn-sm btn-success">Aceptar</button>
+                                <button type="submit" class="btn btn-sm btn-success" title="Aceptar"><i class="fa-solid fa-check"></i></button>
                             </form>
                             <form th:action="@{/social/friends/{id}/reject(id=${r.id})}" method="post">
-                                <button type="submit" class="btn btn-sm btn-outline-light">Rechazar</button>
+                                <button type="submit" class="btn btn-sm btn-outline-light" title="Rechazar"><i class="fa-solid fa-xmark"></i></button>
                             </form>
                         </span>
                     </li>
                 </ul>
             </div>
 
-            <!-- Solicitudes enviadas -->
-            <div class="mg-panel" th:unless="${overview.outgoing.isEmpty()}">
-                <h5 class="mb-3"><i class="fa-solid fa-paper-plane"></i> Solicitudes enviadas</h5>
+            <div th:unless="${overview.outgoing.isEmpty()}">
+                <h6 class="mg-side-title">Solicitudes enviadas</h6>
                 <ul class="list-unstyled mb-0">
                     <li th:each="r : ${overview.outgoing}" class="mg-friend">
                         <span class="mg-friend-name" th:text="${r.username}">usuario</span>
                         <span class="text-secondary small">pendiente</span>
                         <form class="ms-auto" th:action="@{/social/friends/{id}/cancel(id=${r.id})}" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-light">Cancelar</button>
+                            <button type="submit" class="btn btn-sm btn-outline-light" title="Cancelar"><i class="fa-solid fa-xmark"></i></button>
                         </form>
                     </li>
                 </ul>
             </div>
-        </div>
+        </aside>
     </div>
 </main>
 
@@ -107,5 +163,7 @@
 <script th:src="@{/js/social-common.js}"></script>
 <script th:src="@{/js/social.js}"
         th:attr="data-friends=${overview.friends.size()},data-pending=${overview.incoming.size()}"></script>
+<script th:if="${selected}" th:src="@{/js/chat.js}"
+        th:attr="data-friend=${selected.username},data-max=${maxLength},data-play=@{/play}"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.microgames.website.controllers;
 
+import java.nio.charset.StandardCharsets;
 import java.util.function.Supplier;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
 import com.microgames.website.entities.DirectMessage;
 import com.microgames.website.security.CustomUserDetails;
@@ -32,10 +34,23 @@ public class SocialController {
         this.messageService = messageService;
     }
 
+    /** Página social: lista de amigos a la derecha y, si se elige uno (?u=usuario), su ficha y el chat en el centro. */
     @GetMapping
-    public String social(@AuthenticationPrincipal CustomUserDetails principal, Model model) {
+    public String social(@AuthenticationPrincipal CustomUserDetails principal,
+                         @RequestParam(name = "u", required = false) String selected,
+                         Model model, RedirectAttributes flash) {
         Long me = principal.getId();
-        model.addAttribute("overview", friendshipService.overview(me, messageService.unreadBySender(me)));
+        var unread = messageService.unreadBySender(me);
+        if (selected != null && !selected.isBlank()) {
+            try {
+                model.addAttribute("selected", friendshipService.friend(me, selected, unread));
+            } catch (SocialException e) {
+                flash.addFlashAttribute("socialError", e.getMessage());
+                return "redirect:/social";
+            }
+        }
+        model.addAttribute("overview", friendshipService.overview(me, unread));
+        model.addAttribute("maxLength", DirectMessage.MAX_LENGTH);
         return "social";
     }
 
@@ -71,18 +86,10 @@ public class SocialController {
         return run(flash, () -> friendshipService.remove(principal.getId(), username));
     }
 
+    /** Dirección antigua del chat: ahora el chat está dentro de la página social. */
     @GetMapping("/chat/{username}")
-    public String chat(@AuthenticationPrincipal CustomUserDetails principal, @PathVariable String username,
-                       Model model, RedirectAttributes flash) {
-        try {
-            friendshipService.requireFriend(principal.getId(), username);
-        } catch (SocialException e) {
-            flash.addFlashAttribute("socialError", e.getMessage());
-            return "redirect:/social";
-        }
-        model.addAttribute("friendUsername", username);
-        model.addAttribute("maxLength", DirectMessage.MAX_LENGTH);
-        return "chat";
+    public String chat(@PathVariable String username) {
+        return "redirect:/social?u=" + UriUtils.encodeQueryParam(username, StandardCharsets.UTF_8);
     }
 
     /** Ejecuta una acción y deja su resultado (o error) como mensaje flash en /social. */

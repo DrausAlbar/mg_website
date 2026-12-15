@@ -1,5 +1,6 @@
 package com.microgames.website.controllers;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.microgames.website.dto.SocialViews.ChatMessageView;
 import com.microgames.website.dto.SocialViews.ChatUpdate;
 import com.microgames.website.dto.SocialViews.FriendsUpdate;
+import com.microgames.website.dto.SocialViews.InviteGameView;
 import com.microgames.website.security.CustomUserDetails;
 import com.microgames.website.services.FriendshipService;
 import com.microgames.website.services.MessageService;
@@ -60,6 +62,29 @@ public class SocialApiController {
                                 @PathVariable String username,
                                 @RequestParam(defaultValue = "") String content) {
         return messageService.send(principal.getId(), username, content);
+    }
+
+    /** Partidas de Fallen Empire a las que se puede invitar a ese amigo. */
+    @GetMapping("/chat/{username}/games")
+    public List<InviteGameView> invitableGames(@AuthenticationPrincipal CustomUserDetails principal,
+                                               @PathVariable String username) {
+        return messageService.invitableGames(principal.getId(), username);
+    }
+
+    /** Invita al amigo a una partida (un mensaje con un botón para unirse). */
+    @PostMapping("/chat/{username}/invite")
+    public ChatMessageView invite(@AuthenticationPrincipal CustomUserDetails principal,
+                                  @PathVariable String username,
+                                  @RequestParam long game) {
+        return messageService.invite(principal.getId(), username, game);
+    }
+
+    /** Borra (oculta) un mensaje de la conversación solo para quien lo pide. */
+    @PostMapping("/chat/{username}/messages/{id}/hide")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void hide(@AuthenticationPrincipal CustomUserDetails principal,
+                     @PathVariable String username, @PathVariable long id) {
+        messageService.hide(principal.getId(), username, id);
     }
 
     @ExceptionHandler(SocialException.class)
