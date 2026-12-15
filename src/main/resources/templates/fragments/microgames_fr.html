@@ -32,24 +32,41 @@
         <p> Pequeños universos. </p>
     </div>
     <div class="mg-userbar" sec:authorize="isAuthenticated()">
-        <a th:href="@{/home}" class="me-3">Inicio</a>
-        <a th:href="@{/social}" class="me-3">
+        <a th:href="@{/home}"><i class="fa-solid fa-house"></i> Inicio</a>
+        <span class="mg-sep" aria-hidden="true">|</span>
+        <a th:href="@{/social}">
             <i class="fa-solid fa-user-group"></i> Social
             <span class="badge rounded-pill text-bg-danger" th:if="${socialBadge != null and socialBadge > 0}"
                   th:text="${socialBadge}">1</span>
         </a>
-        <a th:href="@{/account/profile}" class="me-2" title="Mi cuenta">
+        <span class="mg-sep" aria-hidden="true">|</span>
+        <a th:href="@{/account/profile}" title="Mi cuenta">
             <i class="fa-solid" th:classappend="${#authentication.principal.avatarIcon}"></i> <span th:text="${#authentication.principal.displayName}">usuario</span>
         </a>
+        <span class="mg-sep" aria-hidden="true">|</span>
+        <!-- Cerrar sesión va por POST (CSRF): es un botón con aspecto de enlace -->
         <form th:action="@{/logout}" method="post" class="d-inline">
-            <button type="submit" class="btn btn-sm btn-outline-light">Cerrar sesión</button>
+            <button type="submit" class="mg-link-btn"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button>
         </form>
         <script th:src="@{/js/presence.js}" defer></script>
     </div>
 </header>
 
+<!-- Menú lateral de Inicio. active: news -->
+<nav th:fragment="home_nav(active)" class="mg-panel mg-side-nav" aria-label="Menú de inicio">
+    <h6 class="text-secondary text-uppercase small mb-2 d-none d-lg-block">MicroGames</h6>
+    <ul class="nav nav-pills flex-row flex-lg-column gap-1">
+        <li class="nav-item">
+            <a class="nav-link" th:href="@{/home}" th:classappend="${active == 'news'} ? 'active'"
+               th:attr="aria-current=${active == 'news'} ? 'page'">
+                <i class="fa-solid fa-newspaper fa-fw"></i> Noticias
+            </a>
+        </li>
+    </ul>
+</nav>
+
 <!-- Menú lateral de "Mi cuenta". active: profile | security -->
-<nav th:fragment="account_nav(active)" class="mg-panel mg-account-nav" aria-label="Menú de usuario">
+<nav th:fragment="account_nav(active)" class="mg-panel mg-side-nav" aria-label="Menú de usuario">
     <h6 class="text-secondary text-uppercase small mb-2 d-none d-lg-block">Mi cuenta</h6>
     <ul class="nav nav-pills flex-row flex-lg-column gap-1">
         <li class="nav-item">

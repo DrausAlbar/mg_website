@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.microgames.website.repository.DashboardRepository;
 import com.microgames.website.security.CustomUserDetails;
 import com.microgames.website.security.LastLoginCookie;
 
@@ -16,14 +17,22 @@ import jakarta.servlet.http.HttpServletResponse;
 @Controller
 public class ControllerWeb {
 
+    private final DashboardRepository newsRepository;
+
+    public ControllerWeb(DashboardRepository newsRepository) {
+        this.newsRepository = newsRepository;
+    }
+
     /** Portada provisional: solo enlaces a login y registro. */
     @GetMapping("/")
     public String landing(@AuthenticationPrincipal CustomUserDetails principal) {
         return principal != null ? "redirect:/home" : "landing";
     }
 
+    /** Inicio: botón de jugar arriba y las últimas noticias (tabla web_dashboard). */
     @GetMapping("/home")
-    public String index() {
+    public String index(Model model) {
+        model.addAttribute("news", newsRepository.findTop10ByOrderByDatepublishedDesc());
         return "index";
     }
 

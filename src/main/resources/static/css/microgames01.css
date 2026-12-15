@@ -123,11 +123,30 @@ footer {
 /* Barra de usuario con el botón de cerrar sesión */
 .mg-userbar {
     margin-top: 10px;
-    text-align: right;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
 }
 
-.mg-userbar span {
-    margin-right: 10px;
+/* Separador "|" entre los enlaces de la cabecera */
+.mg-sep {
+    color: var(--mg-muted);
+}
+
+/* Botón que se ve como un enlace (Cerrar sesión, que tiene que ser un POST) */
+.mg-link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--mg-accent);
+    cursor: pointer;
+}
+
+.mg-link-btn:hover {
+    text-shadow: var(--mg-accent) 0px 0px 1px;
 }
 
 
@@ -268,24 +287,24 @@ footer {
 }
 
 
-/* ---------- Mi cuenta ---------- */
+/* ---------- Menús laterales (Inicio y Mi cuenta) ---------- */
 
-.mg-account-nav .nav-link {
+.mg-side-nav .nav-link {
     color: var(--mg-text);
 }
 
-.mg-account-nav .nav-link:hover {
+.mg-side-nav .nav-link:hover {
     background-color: var(--mg-raised);
 }
 
-.mg-account-nav .nav-link.active {
+.mg-side-nav .nav-link.active {
     background-color: var(--mg-accent);
     color: var(--mg-on-accent);
     font-weight: bold;
 }
 
 @media (min-width: 992px) {
-    .mg-account-nav {
+    .mg-side-nav {
         position: sticky;
         top: 20px;
     }
@@ -380,4 +399,37 @@ footer {
 .mg-identity dd {
     margin-bottom: 0.25rem;
     overflow-wrap: anywhere;
+}
+
+/* ---------- Inicio ---------- */
+
+.btn-play {
+    padding: 0.6rem 2.5rem;
+    font-size: 1.25rem;
+    box-shadow: 0 0 14px var(--mg-glow);
+}
+
+.mg-news + .mg-news {
+    margin-top: 1rem;
+}
+
+.mg-news-meta {
+    font-size: 0.85rem;
+    color: var(--mg-muted);
+}
+
+.mg-news-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mg-tag {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    background-color: var(--mg-raised);
+    color: var(--mg-accent);
+    border: 1px solid var(--mg-border);
 }

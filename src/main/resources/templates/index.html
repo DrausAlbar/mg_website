@@ -9,21 +9,55 @@
 <body>
 <header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
 
-<main>
+<main class="container">
+
+    <!-- Fallen Empire: arriba y centrado, debajo de los enlaces principales -->
+    <div class="text-center mb-4">
+        <form sec:authorize="isAuthenticated()" th:action="@{/play}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-mg btn-play">
+                <i class="fa-solid fa-shuttle-space"></i> Jugar Fallen Empire
+            </button>
+        </form>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-mg btn-play">
+            <i class="fa-solid fa-right-to-bracket"></i> Inicia sesión para jugar Fallen Empire
+        </a>
+    </div>
+
     <th:block sec:authorize="isAuthenticated()">
         <div class="alert alert-warning" th:if="${!#authentication.principal.securityQuestionSet}">
             <i class="fa-solid fa-shield-halved"></i>
             Configura tu <a th:href="@{/account/security}">pregunta de seguridad</a> para poder recuperar tu contraseña si la olvidas.
         </div>
     </th:block>
-    PlaceHolder: Dashboard
-    <div sec:authorize="isAuthenticated()">
-        <form th:action="@{/play}" method="post">
-            <button type="submit" class="btn btn-mg">Jugar Fallen Empire</button>
-        </form>
-    </div>
-    <div sec:authorize="isAnonymous()">
-        <a th:href="@{/login}">Inicia sesión para jugar</a>
+
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-3">
+            <nav th:replace="~{fragments/microgames_fr.html :: home_nav('news')}"></nav>
+        </div>
+
+        <!-- Noticias (tabla web_dashboard, las 10 más recientes) -->
+        <div class="col-12 col-lg-9">
+            <h4 class="mb-3"><i class="fa-solid fa-newspaper"></i> Noticias</h4>
+
+            <div th:if="${news.isEmpty()}" class="mg-panel text-secondary">
+                Aún no hay noticias. ¡Vuelve pronto!
+            </div>
+
+            <article th:each="n : ${news}" class="mg-panel mg-news">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="mg-tag" th:text="${n.category}">categoría</span>
+                    <span class="mg-news-meta">
+                        <time th:if="${n.datepublished}"
+                              th:datetime="${#temporals.format(n.datepublished, 'yyyy-MM-dd''T''HH:mm')}"
+                              th:text="${#temporals.format(n.datepublished, 'dd/MM/yyyy')}">fecha</time>
+                        · <span th:text="${n.autor}">autor</span>
+                    </span>
+                </div>
+                <h5 class="mb-2" th:text="${n.title}">Título</h5>
+                <p class="mg-news-body mb-0" th:text="${n.news}">Texto de la noticia</p>
+            </article>
+        </div>
     </div>
 </main>
 
