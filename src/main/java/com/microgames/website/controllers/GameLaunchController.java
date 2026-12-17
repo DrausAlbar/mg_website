@@ -2,12 +2,15 @@ package com.microgames.website.controllers;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -41,6 +44,33 @@ public class GameLaunchController {
         String token = gameLaunchService.issueToken(principal.getId(), authority);
         // El juego (Fallen Empire, SsoController) espera GET /sso?token=...
         return "redirect:" + publicGameUrl(request) + "/sso?token=" + token + (game != null ? "&join=" + game : "");
+    }
+
+    /**
+     * Vuelta al juego cuando allí ha caducado la sesión: el juego manda aquí a quien entra en una página sin sesión,
+     * con la página en next. Si la web tiene sesión (o le recuerda con "Recordarme"), se emite un token nuevo y se le
+     * devuelve a esa página sin pasar por el login; si no, Spring le pide iniciar sesión y después vuelve aquí
+     * (CustomAuthenticationSuccessHandler). Es un GET porque llega por una redirección: solo puede entrar en el juego
+     * con su propia cuenta.
+     */
+    @GetMapping("/play/resume")
+    public String resume(@AuthenticationPrincipal CustomUserDetails principal,
+                         @RequestParam(name = "next", required = false) String next,
+                         HttpServletRequest request) {
+        String authority = principal.getAuthorityName() != null ? principal.getAuthorityName() : "ROLE_USER";
+        String token = gameLaunchService.issueToken(principal.getId(), authority);
+        String target = safeGamePath(next);
+        return "redirect:" + publicGameUrl(request) + "/sso?token=" + token
+                + (target != null ? "&next=" + URLEncoder.encode(target, StandardCharsets.UTF_8) : "");
+    }
+
+    /** Solo rutas del juego (el juego vuelve a comprobarlo en SsoController). */
+    static String safeGamePath(String next) {
+        if (next == null || next.length() > 500 || !next.startsWith("/") || next.startsWith("//")
+                || next.contains("\\") || next.contains("\r") || next.contains("\n")) {
+            return null;
+        }
+        return next;
     }
 
     /**
