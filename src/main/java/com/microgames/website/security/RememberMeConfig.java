@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import javax.sql.DataSource;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.DisabledException;
@@ -18,6 +19,7 @@ import org.springframework.security.web.authentication.rememberme.PersistentToke
 @Configuration
 public class RememberMeConfig {
 
+    /** Nombre por defecto; en desarrollo se cambia (mg.remember-me.cookie-name) para no pisar la cookie de los Tomcat. */
     public static final String COOKIE_NAME = "MG_REMEMBER";
     public static final String PARAMETER = "remember-me";
     private static final int VALIDITY_SECONDS = 30 * 24 * 60 * 60; // 30 días
@@ -49,11 +51,12 @@ public class RememberMeConfig {
 
     @Bean
     public PersistentTokenBasedRememberMeServices rememberMeServices(CustomUserDetailsService userDetailsService,
-                                                                     PersistentTokenRepository tokenRepository) {
+                                                                     PersistentTokenRepository tokenRepository,
+                                                                     @Value("${mg.remember-me.cookie-name:" + COOKIE_NAME + "}") String cookieName) {
         PersistentTokenBasedRememberMeServices services =
                 new PersistentTokenBasedRememberMeServices(key, userDetailsService, tokenRepository);
         services.setParameter(PARAMETER);
-        services.setCookieName(COOKIE_NAME);
+        services.setCookieName(cookieName);
         services.setTokenValiditySeconds(VALIDITY_SECONDS);
         // Solo el baneo invalida el "recordarme". El bloqueo temporal por intentos fallidos no:
         // si no, cualquiera podría cerrar la sesión de otro fallando su contraseña 5 veces.
