@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/microgames_fr.html :: es_head}">
+    Error: Head -fr
+</head>
+
+<body>
+<header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
+
+<main class="container-fluid">
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-auto mg-side-col">
+            <nav th:replace="~{fragments/news_fr.html :: admin_nav('news')}"></nav>
+        </div>
+
+        <div class="col-12 col-lg">
+          <div class="mg-main-col">
+
+            <div th:if="${adminMessage}" class="alert alert-success" th:text="${adminMessage}"></div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h4 class="mb-0"><i class="fa-solid fa-newspaper"></i> Noticias</h4>
+                <a th:href="@{/admin/news/new}" class="btn btn-mg"><i class="fa-solid fa-plus"></i> Nueva noticia</a>
+            </div>
+            <p class="text-secondary small">
+                En Inicio salen las <span th:text="${homeLimit}">10</span>
+                últimas publicadas, las fijadas primero. Sin fecha de publicación es un borrador; con fecha futura queda
+                programada; al llegar la caducidad deja de salir (hora del servidor).
+            </p>
+
+            <div th:if="${#lists.isEmpty(rows)}" class="mg-panel text-secondary">Aún no hay noticias.</div>
+
+            <div th:unless="${#lists.isEmpty(rows)}" class="mg-panel p-0 table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0 mg-admin-table">
+                    <thead>
+                    <tr>
+                        <th>Estado</th>
+                        <th>Título</th>
+                        <th class="d-none d-md-table-cell">Categoría</th>
+                        <th class="d-none d-md-table-cell">Juego</th>
+                        <th>Publicación</th>
+                        <th class="d-none d-lg-table-cell">Caduca</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td><span th:replace="~{fragments/news_fr.html :: status_badge(${r.status()})}"></span></td>
+                        <td>
+                            <i th:if="${r.pinned()}" class="fa-solid fa-thumbtack mg-news-pin" title="Fijada"></i>
+                            <a th:href="@{/admin/news/{id}(id=${r.id()})}" th:text="${r.title()}">título</a>
+                            <div class="small text-secondary" th:text="${r.autor()}">autor</div>
+                        </td>
+                        <td class="d-none d-md-table-cell" th:text="${r.categoryLabel()}">categoría</td>
+                        <td class="d-none d-md-table-cell" th:text="${r.gameLabel()}">juego</td>
+                        <td class="text-nowrap"
+                            th:text="${r.publishedAt() != null} ? ${#temporals.format(r.publishedAt(), 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+                        <td class="d-none d-lg-table-cell text-nowrap"
+                            th:text="${r.expiresAt() != null} ? ${#temporals.format(r.expiresAt(), 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/news/{id}(id=${r.id()})}" class="btn btn-sm btn-outline-secondary" title="Ver"
+                               target="_blank"><i class="fa-solid fa-eye"></i></a>
+                            <a th:href="@{/admin/news/{id}(id=${r.id()})}" class="btn btn-sm btn-outline-secondary"
+                               title="Editar"><i class="fa-solid fa-pen"></i></a>
+                            <form th:action="@{/admin/news/{id}/delete(id=${r.id()})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Borrar esta noticia? No se puede deshacer.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Borrar">
+                                    <i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+          </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/microgames_fr.html :: es_footer}"></footer>
+
+</body>
+</html>

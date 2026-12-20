@@ -37,7 +37,7 @@
             <nav th:replace="~{fragments/microgames_fr.html :: home_nav('news')}"></nav>
         </div>
 
-        <!-- Noticias (tabla web_dashboard, las 10 más recientes) -->
+        <!-- Noticias publicadas (tabla web_dashboard, ver NewsService): fijadas primero y luego las más recientes -->
         <div class="col-12 col-lg">
           <div class="mg-main-col">
             <h4 class="mb-3"><i class="fa-solid fa-newspaper"></i> Noticias</h4>
@@ -46,19 +46,9 @@
                 Aún no hay noticias. ¡Vuelve pronto!
             </div>
 
-            <article th:each="n : ${news}" class="mg-panel mg-news">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                    <span class="mg-tag" th:text="${n.category}">categoría</span>
-                    <span class="mg-news-meta">
-                        <time th:if="${n.datepublished}"
-                              th:datetime="${#temporals.format(n.datepublished, 'yyyy-MM-dd''T''HH:mm')}"
-                              th:text="${#temporals.format(n.datepublished, 'dd/MM/yyyy')}">fecha</time>
-                        · <span th:text="${n.autor}">autor</span>
-                    </span>
-                </div>
-                <h5 class="mb-2" th:text="${n.title}">Título</h5>
-                <p class="mg-news-body mb-0" th:text="${n.news}">Texto de la noticia</p>
-            </article>
+            <th:block th:each="n : ${news}">
+                <article th:replace="~{fragments/news_fr.html :: news_card(${n}, false)}"></article>
+            </th:block>
           </div>
         </div>
     </div>

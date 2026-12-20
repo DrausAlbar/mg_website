@@ -43,6 +43,10 @@
                   th:text="${socialBadge}">1</span>
         </a>
         <span class="mg-sep" aria-hidden="true">|</span>
+        <th:block sec:authorize="hasAnyAuthority('ROLE_MASTER', 'ROLE_MODERATOR')">
+            <a th:href="@{/admin/news}"><i class="fa-solid fa-screwdriver-wrench"></i> Administración</a>
+            <span class="mg-sep" aria-hidden="true">|</span>
+        </th:block>
         <a th:href="@{/account/profile}" title="Mi cuenta">
             <i class="fa-solid" th:classappend="${#authentication.principal.avatarIcon}"></i> <span th:text="${#authentication.principal.displayName}">usuario</span>
         </a>

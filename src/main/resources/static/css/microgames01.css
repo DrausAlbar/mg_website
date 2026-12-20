@@ -552,3 +552,76 @@ footer {
     color: var(--mg-accent);
     border: 1px solid var(--mg-border);
 }
+
+/* ---------- Noticias (tarjeta de fragments/news_fr.html) ---------- */
+
+.mg-news-pinned {
+    border-color: var(--mg-accent);
+    box-shadow: 0 0 10px var(--mg-glow);
+}
+
+.mg-news-pin {
+    color: var(--mg-accent);
+}
+
+.mg-news-title {
+    color: var(--mg-text);
+    text-decoration: none;
+}
+
+.mg-news-title:hover {
+    color: var(--mg-accent);
+}
+
+.mg-tag-game {
+    color: var(--mg-muted);
+}
+
+/* Cuerpo en HTML (NewsMarkdown): sin pre-wrap, los saltos ya son <p> y <br> */
+.mg-news-html {
+    overflow-wrap: anywhere;
+}
+
+.mg-news-html > :last-child {
+    margin-bottom: 0;
+}
+
+.mg-news-html h5,
+.mg-news-html h6 {
+    margin-top: 1rem;
+    color: var(--mg-accent);
+}
+
+.mg-news-html code {
+    color: var(--mg-accent);
+    background-color: var(--mg-surface);
+    padding: 0.05rem 0.3rem;
+    border-radius: 4px;
+}
+
+/* ---------- Administración ---------- */
+
+.mg-admin-table {
+    --bs-table-bg: transparent;
+}
+
+.mg-status {
+    font-weight: bold;
+}
+
+.mg-status-PUBLISHED {
+    background-color: var(--mg-accent);
+    color: var(--mg-on-accent);
+}
+
+.mg-status-SCHEDULED {
+    background-color: transparent;
+    color: var(--mg-accent);
+    border: 1px solid var(--mg-accent);
+}
+
+.mg-status-DRAFT,
+.mg-status-EXPIRED {
+    background-color: var(--mg-raised);
+    color: var(--mg-muted);
+}

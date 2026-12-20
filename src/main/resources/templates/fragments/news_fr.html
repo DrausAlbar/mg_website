@@ -1,0 +1,43 @@
+<!-- Noticias: tarjeta compartida por Inicio, la página de cada noticia y la vista previa de la herramienta.
+     n: NewsView. full: true = cuerpo entero; false = el resumen (si lo hay) con "Leer más". -->
+
+<article th:fragment="news_card(n, full)" class="mg-panel mg-news" th:classappend="${n.pinned()} ? 'mg-news-pinned'">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <span th:if="${n.pinned()}" class="mg-news-pin" title="Fijada"><i class="fa-solid fa-thumbtack"></i></span>
+        <span class="mg-tag" th:text="${n.categoryLabel()}">categoría</span>
+        <span class="mg-tag mg-tag-game" th:text="${n.gameLabel()}">juego</span>
+        <span class="mg-news-meta">
+            <time th:if="${n.publishedAt()}"
+                  th:datetime="${#temporals.format(n.publishedAt(), 'yyyy-MM-dd''T''HH:mm')}"
+                  th:text="${#temporals.format(n.publishedAt(), 'dd/MM/yyyy')}">fecha</time>
+            · <span th:text="${n.autor()}">autor</span>
+        </span>
+    </div>
+    <h5 class="mb-2">
+        <a th:unless="${full}" class="mg-news-title" th:href="@{/news/{id}(id=${n.id()})}" th:text="${n.title()}">Título</a>
+        <span th:if="${full}" th:text="${n.title()}">Título</span>
+    </h5>
+    <th:block th:if="${!full and n.hasSummary()}">
+        <p class="mg-news-body mb-2" th:text="${n.summary()}">Resumen</p>
+        <a th:href="@{/news/{id}(id=${n.id()})}" class="small">Leer más <i class="fa-solid fa-angle-right"></i></a>
+    </th:block>
+    <!-- bodyHtml ya es HTML seguro: NewsMarkdown escapa el texto antes de darle formato -->
+    <div th:if="${full or !n.hasSummary()}" class="mg-news-html" th:utext="${n.bodyHtml()}">Texto</div>
+</article>
+
+<!-- Menú lateral de la herramienta de administración. active: news -->
+<nav th:fragment="admin_nav(active)" class="mg-side-nav" aria-label="Menú de administración">
+    <h6 class="mg-side-title d-none d-lg-block">Administración</h6>
+    <ul class="nav nav-pills flex-row flex-lg-column gap-1">
+        <li class="nav-item">
+            <a class="nav-link" th:href="@{/admin/news}" th:classappend="${active == 'news'} ? 'active'"
+               th:attr="aria-current=${active == 'news'} ? 'page'">
+                <i class="fa-solid fa-newspaper fa-fw"></i> Noticias
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<!-- Estado de una noticia en la herramienta. s: NewsStatus -->
+<span th:fragment="status_badge(s)" class="badge mg-status" th:classappend="${'mg-status-' + s.name()}"
+      th:text="${s.label}">estado</span>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/microgames_fr.html :: es_head}">
+    Error: Head -fr
+</head>
+
+<body>
+<header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
+
+<main class="container-fluid">
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-auto mg-side-col">
+            <nav th:replace="~{fragments/microgames_fr.html :: home_nav('news')}"></nav>
+        </div>
+
+        <div class="col-12 col-lg">
+          <div class="mg-main-col">
+            <!-- Vista previa del personal: la noticia aún no sale (o ya no) en Inicio -->
+            <div th:unless="${n.status().visible}" class="alert alert-warning">
+                <i class="fa-solid fa-eye"></i> Vista previa: esta noticia está
+                <strong th:text="${#strings.toLowerCase(n.status().label)}">en borrador</strong> y los jugadores no la ven.
+                <a th:href="@{/admin/news/{id}(id=${n.id()})}">Editar</a>
+            </div>
+
+            <p class="mb-3"><a th:href="@{/home}"><i class="fa-solid fa-angle-left"></i> Todas las noticias</a></p>
+            <article th:replace="~{fragments/news_fr.html :: news_card(${n}, true)}"></article>
+          </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/microgames_fr.html :: es_footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/microgames_fr.html :: es_head}">
+    Error: Head -fr
+</head>
+
+<body>
+<header th:replace="~{fragments/microgames_fr.html :: es_header}"></header>
+
+<main class="container-fluid">
+    <div class="row g-4">
+
+        <div class="col-12 col-lg-auto mg-side-col">
+            <nav th:replace="~{fragments/news_fr.html :: admin_nav('news')}"></nav>
+        </div>
+
+        <div class="col-12 col-lg">
+          <div class="mg-main-col">
+
+            <p class="mb-3"><a th:href="@{/admin/news}"><i class="fa-solid fa-angle-left"></i> Todas las noticias</a></p>
+
+            <div th:if="${adminMessage}" class="alert alert-success" th:text="${adminMessage}"></div>
+            <div th:unless="${#lists.isEmpty(adminErrors)}" class="alert alert-danger">
+                <ul class="mb-0">
+                    <li th:each="error : ${adminErrors}" th:text="${error}"></li>
+                </ul>
+            </div>
+
+            <form th:action="${newsId == null} ? @{/admin/news} : @{/admin/news/{id}(id=${newsId})}"
+                  th:object="${newsForm}" method="post" class="mg-panel">
+
+                <h4 class="mb-3" th:text="${newsId == null} ? 'Nueva noticia' : 'Editar noticia'">Noticia</h4>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12">
+                        <label for="title" class="form-label">Título</label>
+                        <input type="text" id="title" th:field="*{title}" class="form-control" required
+                               th:maxlength="${maxTitle}">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="category" class="form-label">Categoría</label>
+                        <select id="category" th:field="*{category}" class="form-select" required>
+                            <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="game" class="form-label">Juego</label>
+                        <select id="game" th:field="*{game}" class="form-select">
+                            <option th:each="g : ${games}" th:value="${g.name()}" th:text="${g.label}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="autor" class="form-label">Autor</label>
+                        <input type="text" id="autor" th:field="*{autor}" class="form-control" required
+                               th:maxlength="${maxAuthor}">
+                    </div>
+                    <div class="col-12">
+                        <label for="summary" class="form-label">Resumen <span class="text-secondary">(opcional)</span></label>
+                        <textarea id="summary" th:field="*{summary}" class="form-control" rows="2"
+                                  th:maxlength="${maxSummary}"></textarea>
+                        <div class="form-text text-secondary">
+                            Texto plano, máximo <span th:text="${maxSummary}">300</span> caracteres. Si lo hay, Inicio
+                            muestra el resumen con «Leer más»; si no, el texto entero.
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label for="body" class="form-label">Texto</label>
+                        <textarea id="body" th:field="*{body}" class="form-control font-monospace" rows="14" required
+                                  th:maxlength="${maxBody}"></textarea>
+                        <div class="form-text text-secondary">
+                            Formato: <code>**negrita**</code>, <code>*cursiva*</code>, <code>`código`</code>,
+                            <code>[texto](https://…)</code>, <code>## Título</code>, líneas con <code>- </code> (lista)
+                            o <code>1. </code> (lista numerada). Una línea vacía separa párrafos.
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="mb-2">Publicación</h5>
+                <div class="row g-3 mb-4 align-items-end">
+                    <div class="col-12 col-md-4">
+                        <label for="publishedAt" class="form-label">Fecha de publicación</label>
+                        <input type="datetime-local" id="publishedAt" th:field="*{publishedAt}" class="form-control">
+                        <div class="form-text text-secondary">Vacía = borrador. Futura = programada.</div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="expiresAt" class="form-label">Caducidad <span class="text-secondary">(opcional)</span></label>
+                        <input type="datetime-local" id="expiresAt" th:field="*{expiresAt}" class="form-control">
+                        <div class="form-text text-secondary">Desde esa fecha deja de salir.</div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="form-check mb-md-4">
+                            <input type="checkbox" id="pinned" th:field="*{pinned}" class="form-check-input">
+                            <label for="pinned" class="form-check-label">
+                                <i class="fa-solid fa-thumbtack"></i> Fijada (sale la primera)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-mg"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+                    <button type="submit" name="action" value="publish" class="btn btn-outline-light"
+                            title="Guarda y pone la fecha de publicación en este momento">
+                        <i class="fa-solid fa-paper-plane"></i> Publicar ahora</button>
+                    <a th:if="${newsId != null}" th:href="@{/news/{id}(id=${newsId})}" target="_blank"
+                       class="btn btn-outline-secondary"><i class="fa-solid fa-eye"></i> Ver</a>
+                    <button th:if="${newsId != null}" type="submit" class="btn btn-outline-danger ms-auto"
+                            th:formaction="@{/admin/news/{id}/delete(id=${newsId})}" formnovalidate
+                            onclick="return confirm('¿Borrar esta noticia? No se puede deshacer.');">
+                        <i class="fa-solid fa-trash"></i> Borrar</button>
+                </div>
+            </form>
+          </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/microgames_fr.html :: es_footer}"></footer>
+
+</body>
+</html>

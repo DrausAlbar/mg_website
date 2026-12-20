@@ -92,6 +92,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/",
                     "/home",
+                    "/news/**",
                     "/login",
                     "/register",
                     "/forgot-password",
@@ -102,6 +103,8 @@ public class SecurityConfig {
                     "/images/**",
                     "/favicon.ico"
                 ).permitAll()
+                // Herramienta de administración: solo el personal
+                .requestMatchers("/admin/**").hasAnyAuthority(StaffRoles.MASTER, StaffRoles.MODERATOR)
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
